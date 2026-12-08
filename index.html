@@ -1,0 +1,3379 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Flagship client-side AI facial emotion detection dashboard with SSD MobileNetV1, neutral baseline calibration, temporal stabilization, and custom SVG visual system." />
+  <title>AffectSense Pro — AI Facial Emotion Intelligence</title>
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%236366f1' stroke-width='3.5' stroke-dasharray='18 8'/%3E%3Ccircle cx='24' cy='28' r='2.8' fill='%23f8fafc'/%3E%3Ccircle cx='40' cy='28' r='2.8' fill='%23f8fafc'/%3E%3Cpath d='M23 39c3 4.5 15 4.5 18 0' fill='none' stroke='%236366f1' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-app: #070b14;
+      --bg-surface: #0e1525;
+      --bg-surface-2: #141d31;
+      --bg-surface-3: #1c2842;
+      --bg-stage: #04070e;
+      --bg-glass: rgba(14, 21, 37, 0.84);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.58);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+      --stage-max-h: 530px;
+      --chart-grid: rgba(148, 163, 184, 0.14);
+      --chart-label: #94a3b8;
+      --chart-tooltip-bg: rgba(9, 14, 26, 0.94);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f2f5fb;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f8fafc;
+      --bg-surface-3: #e8eef7;
+      --bg-stage: #090e1a;
+      --bg-glass: rgba(255, 255, 255, 0.90);
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.12);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 22px 48px rgba(15, 23, 42, 0.16);
+      --chart-grid: rgba(15, 23, 42, 0.09);
+      --chart-label: #64748b;
+      --chart-tooltip-bg: rgba(15, 23, 42, 0.94);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg-app); color: var(--text-primary); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    button:disabled, input:disabled { cursor: not-allowed; opacity: 0.45; }
+    [hidden] { display: none !important; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .icon-slot { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .icon-slot svg { display: block; }
+
+    /* Header */
+    .app-header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 24px; background: var(--bg-glass); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-subtle); }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(6, 182, 212, 0.16)); border: 1px solid rgba(99, 102, 241, 0.35); display: grid; place-items: center; flex-shrink: 0; }
+    .brand-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+    .brand-subtitle { margin: 0; font-size: 11.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Status Pill */
+    .status-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 600; border: 1px solid var(--border-subtle); background: var(--bg-surface-2); color: var(--text-secondary); transition: all 180ms ease; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .status-badge[data-state="loading"] { background: var(--accent-soft); color: var(--accent-hover); border-color: rgba(99, 102, 241, 0.35); }
+    .status-badge[data-state="loading"] .status-dot { animation: pulse-dot 1s ease-in-out infinite; }
+    .status-badge[data-state="ready"] { background: var(--info-soft); color: var(--info); border-color: rgba(56, 189, 248, 0.35); }
+    .status-badge[data-state="detecting"] { background: var(--success-soft); color: var(--success); border-color: rgba(16, 185, 129, 0.35); }
+    .status-badge[data-state="detecting"] .status-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+    .status-badge[data-state="calibrating"] { background: rgba(168, 85, 247, 0.18); color: #c084fc; border-color: rgba(168, 85, 247, 0.42); }
+    .status-badge[data-state="calibrating"] .status-dot { animation: pulse-dot 0.7s ease-in-out infinite; }
+    .status-badge[data-state="no-face"], .status-badge[data-state="paused"] { background: var(--warning-soft); color: var(--warning); border-color: rgba(245, 158, 11, 0.35); }
+    .status-badge[data-state="error"] { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+    @keyframes pulse-dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.45; } }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-surface-2); color: var(--text-primary); font-weight: 600; font-size: 12.5px; line-height: 1.2; transition: background 150ms ease, border-color 150ms ease, transform 120ms ease; white-space: nowrap; }
+    .btn:hover:not(:disabled) { background: var(--bg-surface-3); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.30); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.40); color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.24); border-color: rgba(239, 68, 68, 0.58); }
+    .btn-toggle[aria-pressed="true"] { background: var(--accent-soft); border-color: rgba(99, 102, 241, 0.50); color: var(--accent-hover); }
+    [data-theme="light"] .btn-toggle[aria-pressed="true"] { color: var(--accent); }
+    .btn-cal-active[aria-pressed="true"] { background: var(--success-soft); border-color: rgba(16, 185, 129, 0.48); color: var(--success); }
+    .btn-icon { padding: 8px; width: 36px; height: 36px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Layout & Cards */
+    .dashboard { max-width: 1500px; margin: 0 auto; padding: 18px 24px 32px; display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(360px, 0.92fr); gap: 20px; align-items: start; }
+    .column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; border-bottom: 1px solid var(--border-subtle); }
+    .card-title { margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+    .card-body { padding: 15px 16px; }
+
+    /* Stage Card */
+    .stage-card:fullscreen { display: flex; flex-direction: column; background: var(--bg-stage); border-radius: 0; border: none; }
+    .stage-card:fullscreen .stage-viewport { flex: 1; max-height: none; --stage-max-h: calc(100vh - 130px); }
+    .stage-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--border-subtle); }
+    .mode-tabs { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); gap: 3px; }
+    .mode-tab { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: none; border-radius: 7px; background: transparent; color: var(--text-secondary); font-weight: 600; font-size: 12.5px; transition: all 150ms ease; }
+    .mode-tab[aria-selected="true"] { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.34); }
+    .mode-tab:hover:not([aria-selected="true"]):not(:disabled) { color: var(--text-primary); background: var(--bg-surface-3); }
+
+    .telemetry-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: var(--radius-full); background: var(--bg-surface-2); border: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-secondary); }
+    .telemetry-pill strong { color: var(--text-primary); font-weight: 700; }
+
+    .stage-viewport { position: relative; width: 100%; min-height: 420px; max-height: var(--stage-max-h); background: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.11), transparent 45%), radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.08), transparent 45%), var(--bg-stage); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 12px; transition: outline-color 150ms ease; }
+    .stage-viewport.drag-over { outline: 2px dashed var(--accent-hover); outline-offset: -8px; background: rgba(99, 102, 241, 0.14); }
+
+    .media-frame { position: relative; width: min(100%, calc((var(--stage-max-h) - 24px) * var(--media-ar, 1.3333))); aspect-ratio: var(--media-ar, 4 / 3); max-height: calc(var(--stage-max-h) - 24px); max-width: 100%; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52); }
+    .media-frame video, .media-frame img { display: block; width: 100%; height: 100%; object-fit: fill; user-select: none; }
+    .media-frame video.mirrored { transform: scaleX(-1); }
+    #overlayCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
+
+    /* Stage HUD & Quality Coaching Pills */
+    .stage-hud-top { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 6; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none; }
+    .hud-group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .hud-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: var(--radius-full); font-size: 11px; font-weight: 600; background: rgba(7, 11, 20, 0.76); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; backdrop-filter: blur(8px); }
+    .hud-chip.is-accent { border-color: rgba(99, 102, 241, 0.5); color: #c7d2fe; }
+    .hud-chip.is-calibrated { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+
+    .quality-coaching { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: calc(100% - 32px); pointer-events: none; }
+    .coaching-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: var(--radius-full); font-size: 11.5px; font-weight: 600; background: rgba(24, 18, 8, 0.86); border: 1px solid rgba(245, 158, 11, 0.55); color: #fde68a; backdrop-filter: blur(8px); box-shadow: var(--shadow-sm); }
+
+    /* 3-Second Neutral Calibration Overlay */
+    .calibration-overlay { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; background: rgba(5, 8, 16, 0.62); backdrop-filter: blur(4px); pointer-events: none; }
+    .calibration-card { padding: 20px 26px; border-radius: var(--radius-lg); background: rgba(14, 21, 37, 0.94); border: 1px solid rgba(168, 85, 247, 0.55); color: #f8fafc; text-align: center; box-shadow: var(--shadow-lg); max-width: 320px; }
+    .cal-countdown { font-size: 40px; font-weight: 800; line-height: 1; color: #c084fc; margin-bottom: 6px; }
+    .cal-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .cal-desc { font-size: 12px; color: #94a3b8; }
+
+    /* Stage Overlay Panels (Loader / Idle / Upload) */
+    .stage-state-panel { position: relative; z-index: 5; width: 100%; max-width: 470px; padding: 24px; border-radius: var(--radius-lg); background: rgba(14, 21, 37, 0.92); border: 1px solid rgba(148, 163, 184, 0.18); color: #f1f5f9; text-align: center; backdrop-filter: blur(12px); box-shadow: var(--shadow-md); }
+    .stage-state-icon { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 14px; display: grid; place-items: center; background: rgba(99, 102, 241, 0.18); color: #818cf8; }
+    .stage-state-panel h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+    .stage-state-panel p { margin: 0 0 16px; font-size: 13px; color: #94a3b8; }
+    .loader-bar-track { width: 100%; height: 8px; border-radius: var(--radius-full); background: rgba(148, 163, 184, 0.18); overflow: hidden; margin: 12px 0 14px; }
+    .loader-bar-fill { height: 100%; width: 0%; border-radius: var(--radius-full); background: linear-gradient(90deg, #6366f1, #38bdf8); transition: width 240ms ease; }
+    .model-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 7px; text-align: left; }
+    .model-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 11px; border-radius: 9px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(148, 163, 184, 0.12); font-size: 12px; }
+    .model-item-name { font-weight: 600; color: #e2e8f0; }
+    .model-item-status { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full); background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    .model-item[data-status="loading"] .model-item-status { background: rgba(99, 102, 241, 0.24); color: #a5b4fc; }
+    .model-item[data-status="loaded"] .model-item-status { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+    .model-item[data-status="error"] .model-item-status { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .loader-meta { font-size: 11px; color: #94a3b8; word-break: break-all; margin-bottom: 10px; }
+
+    .dropzone-panel { border: 2px dashed rgba(129, 140, 248, 0.45); cursor: pointer; transition: border-color 150ms ease, background 150ms ease; }
+    .dropzone-panel:hover { border-color: #818cf8; background: rgba(28, 40, 66, 0.92); }
+    .inline-alert { margin-top: 12px; padding: 10px 12px; border-radius: 9px; font-size: 12px; line-height: 1.45; text-align: left; border: 1px solid transparent; }
+    .inline-alert.warning { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.34); color: #fde68a; }
+    .inline-alert.error { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.38); color: #fecaca; }
+    .inline-alert code { background: rgba(0, 0, 0, 0.35); padding: 1px 5px; border-radius: 4px; font-family: var(--font-mono); font-size: 11px; }
+
+    .quick-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 11px 16px; border-top: 1px solid var(--border-subtle); background: var(--bg-surface); }
+    .action-group { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+
+    /* Dominant Emotion Hero Card */
+    .hero-card { position: relative; padding: 17px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; background: radial-gradient(circle at 0% 50%, var(--hero-glow, rgba(99, 102, 241, 0.14)), transparent 62%), var(--bg-surface); transition: background 260ms ease; }
+    .hero-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .hero-icon-orb { position: relative; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: var(--hero-tint, var(--bg-surface-2)); border: 1.5px solid var(--hero-border, var(--border-subtle)); flex-shrink: 0; transition: all 240ms ease; }
+    .hero-icon-orb.is-active { animation: hero-glow-pulse 2.4s ease-in-out infinite; }
+    .hero-icon-orb svg { width: 42px; height: 42px; }
+    @keyframes hero-glow-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--hero-glow, rgba(99, 102, 241, 0.25)); transform: scale(1); }
+      50% { box-shadow: 0 0 22px 2px var(--hero-glow, rgba(99, 102, 241, 0.35)); transform: scale(1.03); }
+    }
+    .hero-meta { min-width: 0; }
+    .hero-top-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 2px; }
+    .hero-eyebrow { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+    .cal-badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: var(--radius-full); font-size: 10px; font-weight: 700; background: var(--success-soft); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .hero-emotion { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .hero-secondary { margin-top: 4px; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hero-secondary .mini-emotion-svg svg { width: 15px; height: 15px; vertical-align: -2px; }
+
+    .hero-ring-wrap { position: relative; width: 68px; height: 68px; flex-shrink: 0; display: grid; place-items: center; }
+    .hero-ring-svg { width: 68px; height: 68px; transform: rotate(-90deg); }
+    .hero-ring-bg { fill: none; stroke: var(--bg-surface-3); stroke-width: 6; }
+    .hero-ring-fg { fill: none; stroke: var(--hero-color, var(--accent)); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 175.93; stroke-dashoffset: 175.93; transition: stroke-dashoffset 180ms cubic-bezier(0.22, 1, 0.36, 1), stroke 220ms ease; }
+    .hero-ring-value { position: absolute; font-size: 14px; font-weight: 800; color: var(--text-primary); }
+
+    /* Emotion Breakdown Bars */
+    .emotion-list { display: flex; flex-direction: column; gap: 8px; }
+    .emotion-row { padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: var(--bg-surface-2); transition: border-color 180ms ease, background 180ms ease; }
+    .emotion-row.is-dominant { border-color: var(--row-color, var(--accent)); background: var(--row-tint, var(--accent-soft)); }
+    .emotion-row-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
+    .emotion-row-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+    .emotion-row-icon { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .emotion-row-icon svg { width: 22px; height: 22px; }
+    .emotion-row.is-dominant .emotion-row-icon { animation: icon-pop 280ms ease; }
+    @keyframes icon-pop { 0% { transform: scale(0.92); } 50% { transform: scale(1.14); } 100% { transform: scale(1); } }
+    .emotion-row-pct { font-size: 12.5px; font-weight: 700; }
+    .meter-track { width: 100%; height: 7px; border-radius: var(--radius-full); background: var(--bg-surface-3); overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; border-radius: var(--radius-full); background: var(--row-color, var(--accent)); transition: width 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Timeline Chart */
+    .chart-canvas-wrap { position: relative; width: 100%; height: 196px; cursor: crosshair; }
+    #timelineCanvas { width: 100%; height: 100%; display: block; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+    .legend-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: var(--radius-full); border: 1px solid var(--border-subtle); background: var(--bg-surface-2); font-size: 11.5px; font-weight: 600; color: var(--text-primary); transition: opacity 150ms ease; }
+    .legend-chip.is-hidden { opacity: 0.38; text-decoration: line-through; }
+    .legend-swatch { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Session Telemetry & Export */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 13px; }
+    .stat-tile { padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-surface-2); border: 1px solid var(--border-subtle); min-width: 0; }
+    .stat-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 3px; }
+    .stat-value { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-value svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .stat-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .export-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .export-bar .btn { flex: 1 1 auto; }
+
+    /* Settings Drawer */
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 45; background: rgba(2, 6, 14, 0.56); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .settings-drawer { position: fixed; top: 0; right: 0; z-index: 50; width: min(410px, 92vw); height: 100dvh; background: var(--bg-surface); border-left: 1px solid var(--border-subtle); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .settings-drawer.open { transform: translateX(0); }
+    .drawer-header, .drawer-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; }
+    .drawer-header { border-bottom: 1px solid var(--border-subtle); }
+    .drawer-header h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .drawer-footer { border-top: 1px solid var(--border-subtle); }
+
+    .setting-group { display: flex; flex-direction: column; gap: 7px; }
+    .setting-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .setting-label { font-size: 12.5px; font-weight: 700; }
+    .setting-value { font-size: 11.5px; font-weight: 700; color: var(--accent-hover); background: var(--accent-soft); padding: 2px 8px; border-radius: var(--radius-full); }
+    [data-theme="light"] .setting-value { color: var(--accent); }
+    .setting-hint { margin: 0; font-size: 11.5px; color: var(--text-muted); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .segmented-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .segmented-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .seg-btn { padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface-2); font-size: 12px; font-weight: 600; color: var(--text-secondary); transition: all 140ms ease; }
+    .seg-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 10px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); }
+    .toggle-copy { display: flex; flex-direction: column; gap: 1px; }
+    .toggle-title { font-size: 12.5px; font-weight: 600; }
+    .toggle-desc { font-size: 11px; color: var(--text-muted); }
+
+    .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-slider { position: absolute; inset: 0; border-radius: var(--radius-full); background: var(--bg-surface-3); border: 1px solid var(--border-strong); transition: all 180ms ease; cursor: pointer; }
+    .switch-slider::before { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .switch input:checked + .switch-slider { background: var(--accent); border-color: var(--accent); }
+    .switch input:checked + .switch-slider::before { transform: translateX(18px); }
+    .switch input:focus-visible + .switch-slider { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+
+    .diagnostics-box { padding: 11px 12px; border-radius: 10px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 5px; }
+    .diagnostics-row { display: flex; justify-content: space-between; gap: 8px; }
+
+    /* Toasts */
+    .toast-container { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; gap: 8px; max-width: min(370px, calc(100vw - 32px)); pointer-events: none; }
+    .toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 11px; background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-primary); box-shadow: var(--shadow-md); font-size: 12.5px; font-weight: 500; animation: toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .toast-icon { flex-shrink: 0; display: inline-flex; }
+    .toast[data-type="success"] { border-left: 4px solid var(--success); }
+    .toast[data-type="success"] .toast-icon { color: var(--success); }
+    .toast[data-type="error"] { border-left: 4px solid var(--danger); }
+    .toast[data-type="error"] .toast-icon { color: var(--danger); }
+    .toast[data-type="warning"] { border-left: 4px solid var(--warning); }
+    .toast[data-type="warning"] .toast-icon { color: var(--warning); }
+    .toast[data-type="info"] { border-left: 4px solid var(--info); }
+    .toast[data-type="info"] .toast-icon { color: var(--info); }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    @media (max-width: 1100px) {
+      .dashboard { grid-template-columns: 1fr; padding: 14px; }
+      :root { --stage-max-h: 440px; }
+    }
+    @media (max-width: 720px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .app-header { padding: 10px 14px; }
+      .brand-subtitle { display: none; }
+      .stage-viewport { min-height: 310px; }
+      .hero-emotion { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div id="brandLogoSlot" class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <h1 class="brand-title">AffectSense Pro</h1>
+        <p class="brand-subtitle">SSD MobileNetV1 · Neutral Calibration · Client-Side AI</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div id="statusBadge" class="status-badge" data-state="loading" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Loading Models</span>
+      </div>
+      <button id="openSettingsBtn" type="button" class="btn btn-icon" aria-label="Open detection settings" title="Settings" data-icon="settings"></button>
+      <button id="themeToggleBtn" type="button" class="btn btn-icon" aria-label="Toggle light and dark theme" title="Toggle Theme"></button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <!-- LEFT COLUMN: VIDEO/PHOTO STAGE + ACTION BAR + TELEMETRY -->
+    <section class="column" aria-label="Detection Stage">
+      <div id="stageCard" class="card stage-card">
+        <div class="stage-toolbar">
+          <div class="mode-tabs" role="tablist" aria-label="Input mode">
+            <button id="modeWebcamBtn" type="button" class="mode-tab" role="tab" aria-selected="true" data-mode="webcam">
+              <span class="icon-slot" data-icon="cameraStart"></span>
+              <span>Live Camera</span>
+            </button>
+            <button id="modeImageBtn" type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="image">
+              <span class="icon-slot" data-icon="uploadPhoto"></span>
+              <span>Photo Analyzer</span>
+            </button>
+          </div>
+
+          <div class="telemetry-pills" aria-label="Runtime telemetry">
+            <span class="telemetry-pill">Backend <strong id="hudBackend" class="mono">...</strong></span>
+            <span class="telemetry-pill">FPS <strong id="liveFps" class="mono">0.0</strong></span>
+            <span class="telemetry-pill">Latency <strong id="liveLatency" class="mono">-- ms</strong></span>
+            <span class="telemetry-pill">Faces <strong id="liveFaceCount" class="mono">0</strong></span>
+          </div>
+        </div>
+
+        <div id="stageViewport" class="stage-viewport">
+          <!-- Stage Top HUD Chips -->
+          <div id="stageHudTop" class="stage-hud-top" hidden>
+            <div class="hud-group">
+              <span id="hudEngineChip" class="hud-chip is-accent">SSD MobileNetV1</span>
+              <span id="hudMirrorChip" class="hud-chip" hidden>Mirrored</span>
+              <span id="hudMultiChip" class="hud-chip" hidden>Multi-Face</span>
+              <span id="hudCalChip" class="hud-chip is-calibrated" hidden>Baseline Calibrated</span>
+            </div>
+          </div>
+
+          <!-- Pixel-Aligned Media & Retina Canvas Frame -->
+          <div id="mediaFrame" class="media-frame" hidden>
+            <video id="webcamVideo" playsinline autoplay muted></video>
+            <img id="uploadImage" alt="Uploaded photo for facial emotion detection" hidden />
+            <canvas id="overlayCanvas"></canvas>
+          </div>
+
+          <!-- Input Quality & Lighting Coaching Pills -->
+          <div id="qualityCoaching" class="quality-coaching" aria-live="polite"></div>
+
+          <!-- 3-Second Neutral Baseline Calibration Overlay -->
+          <div id="calibrationOverlay" class="calibration-overlay" hidden>
+            <div class="calibration-card">
+              <div id="calCountdownNum" class="cal-countdown mono">3</div>
+              <div class="cal-title">Hold a Relaxed Neutral Face</div>
+              <div id="calProgressHint" class="cal-desc">Sampling resting facial bias for calibration...</div>
+            </div>
+          </div>
+
+          <!-- Panel 1: Model Loading Progress -->
+          <div id="modelLoaderPanel" class="stage-state-panel">
+            <div class="stage-state-icon" data-icon="statusLoad" aria-hidden="true"></div>
+            <h2 id="loaderTitle">Loading Neural Network Weights</h2>
+            <p id="loaderSubtitle">Initializing TensorFlow.js &amp; verified face-api models locally in your browser.</p>
+            <div class="loader-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loaderProgressTrack">
+              <div id="loaderProgressBar" class="loader-bar-fill"></div>
+            </div>
+            <ul id="modelProgressList" class="model-list"></ul>
+            <div id="loaderCdnMeta" class="loader-meta">Preparing runtime...</div>
+            <div id="loaderErrorBox" class="inline-alert error" hidden></div>
+            <button id="retryModelsBtn" type="button" class="btn btn-primary" hidden>Retry Model Download</button>
+          </div>
+
+          <!-- Panel 2: Idle Live Camera -->
+          <div id="webcamIdlePanel" class="stage-state-panel" hidden>
+            <div class="stage-state-icon" data-icon="cameraStart" aria-hidden="true"></div>
+            <h2>Ready for Real-Time Analysis</h2>
+            <p>Launch HD 720p webcam tracking with temporal stabilization and optional neutral baseline calibration.</p>
+            <button id="stageStartCameraBtn" type="button" class="btn btn-primary" disabled>
+              <span class="icon-slot" data-icon="cameraStart"></span>
+              <span>Start Camera</span>
+            </button>
+            <div id="secureContextAlert" class="inline-alert warning" hidden>
+              <strong>HTTPS or localhost required for camera:</strong> Mobile and desktop browsers block camera streams on plain HTTP LAN or <code>file://</code> pages. Serve via <code>http://localhost</code> or <code>https://</code>—or use <strong>Photo Analyzer</strong> immediately.
+            </div>
+            <div id="cameraErrorAlert" class="inline-alert error" hidden></div>
+          </div>
+
+          <!-- Panel 3: Photo Analyzer Dropzone -->
+          <div id="uploadDropzonePanel" class="stage-state-panel dropzone-panel" role="button" tabindex="0" aria-label="Upload an image for emotion analysis" hidden>
+            <div class="stage-state-icon" data-icon="uploadPhoto" aria-hidden="true"></div>
+            <h2>Drop a Photo or Click to Browse</h2>
+            <p>Supports JPG, PNG, and WebP. Runs full-accuracy facial expression, landmark, and quality analysis locally.</p>
+            <button id="browseImageBtn" type="button" class="btn btn-primary" disabled>
+              <span class="icon-slot" data-icon="uploadPhoto"></span>
+              <span>Choose Photo</span>
+            </button>
+          </div>
+
+          <input id="imageFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+
+        <!-- Stage Action Bar -->
+        <div class="quick-actions">
+          <div class="action-group">
+            <button id="startStopCameraBtn" type="button" class="btn btn-primary" disabled>
+              <span id="startStopIcon" class="icon-slot" data-icon="cameraStart"></span>
+              <span id="startStopLabel">Start Camera</span>
+            </button>
+            <button id="uploadNewImageBtn" type="button" class="btn btn-primary" hidden disabled>
+              <span class="icon-slot" data-icon="uploadPhoto"></span>
+              <span>New Photo</span>
+            </button>
+            <button id="switchCameraBtn" type="button" class="btn" disabled title="Switch Front / Back Camera">
+              <span class="icon-slot" data-icon="switchCamera"></span>
+              <span>Flip</span>
+            </button>
+            <button id="pauseResumeBtn" type="button" class="btn" disabled>
+              <span id="pauseResumeIcon" class="icon-slot" data-icon="pause"></span>
+              <span id="pauseResumeLabel">Pause</span>
+            </button>
+            <button id="calibrateBtn" type="button" class="btn" disabled title="Run 3-second neutral resting face calibration">
+              <span class="icon-slot" data-icon="calibrate"></span>
+              <span>Calibrate Neutral</span>
+            </button>
+            <button id="calibrationToggleBtn" type="button" class="btn btn-cal-active btn-sm" aria-pressed="false" hidden title="Toggle neutral baseline bias correction ON/OFF">
+              <span>Baseline: OFF</span>
+            </button>
+          </div>
+
+          <div class="action-group">
+            <button id="quickMirrorBtn" type="button" class="btn btn-toggle btn-sm" aria-pressed="true" title="Mirror webcam horizontally">
+              <span class="icon-slot" data-icon="mirror"></span>
+              <span>Mirror</span>
+            </button>
+            <button id="quickLandmarksBtn" type="button" class="btn btn-toggle btn-sm" aria-pressed="false" title="Toggle 68-point facial landmarks mesh">
+              <span class="icon-slot" data-icon="landmarks"></span>
+              <span>Landmarks</span>
+            </button>
+            <button id="quickMultiFaceBtn" type="button" class="btn btn-toggle btn-sm" aria-pressed="false" title="Switch Single Face vs Multi-Face">
+              <span class="icon-slot" data-icon="multiFace"></span>
+              <span>Multi-Face</span>
+            </button>
+            <button id="snapshotBtn" type="button" class="btn btn-sm" disabled title="Download annotated PNG snapshot">
+              <span class="icon-slot" data-icon="snapshot"></span>
+              <span>Snapshot</span>
+            </button>
+            <button id="fullscreenBtn" type="button" class="btn btn-icon btn-sm" aria-label="Toggle fullscreen stage" title="Fullscreen" data-icon="fullscreen"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Session Telemetry Strip & Export Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="icon-slot" data-icon="sparkles"></span>
+            <span>Session Telemetry &amp; Export</span>
+          </h2>
+          <button id="resetSessionBtn" type="button" class="btn btn-sm">
+            <span class="icon-slot" data-icon="reset"></span>
+            <span>Reset</span>
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <div class="stat-label">Active Duration</div>
+              <div id="statDuration" class="stat-value mono">00:00</div>
+              <div id="statDurationSub" class="stat-sub">Idle</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Frames / Speed</div>
+              <div id="statFrames" class="stat-value mono">0</div>
+              <div id="statPerfSub" class="stat-sub">Avg -- ms · 0.0 FPS</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Session Mood</div>
+              <div id="statDominantMood" class="stat-value">—</div>
+              <div id="statDominantShare" class="stat-sub">Awaiting detections</div>
+            </div>
+            <div class="stat-tile" title="Percentage of consecutive frames maintaining a consistent dominant emotion">
+              <div class="stat-label">Mood Stability</div>
+              <div id="statStability" class="stat-value mono">—</div>
+              <div id="statStabilitySub" class="stat-sub">Frame consistency</div>
+            </div>
+          </div>
+          <div class="export-bar">
+            <button id="exportJsonBtn" type="button" class="btn btn-sm" disabled>
+              <span class="icon-slot" data-icon="exportJson"></span>
+              <span>Export JSON</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="btn btn-sm" disabled>
+              <span class="icon-slot" data-icon="exportCsv"></span>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: HERO CARD + EMOTION METERS + TIMELINE CHART -->
+    <section class="column" aria-label="Emotion Analytics">
+      <!-- Dominant Emotion Hero Card -->
+      <div id="heroCard" class="card hero-card">
+        <div class="hero-left">
+          <div id="heroIconOrb" class="hero-icon-orb" aria-hidden="true"></div>
+          <div class="hero-meta">
+            <div class="hero-top-row">
+              <span class="hero-eyebrow">Dominant Emotion</span>
+              <span id="heroCalBadge" class="cal-badge" hidden>Calibrated</span>
+            </div>
+            <h2 id="heroLabel" class="hero-emotion">Standby</h2>
+            <div id="heroSecondary" class="hero-secondary">Start Live Camera or analyze a photo</div>
+          </div>
+        </div>
+        <div class="hero-ring-wrap" aria-label="Dominant emotion confidence">
+          <svg class="hero-ring-svg" viewBox="0 0 68 68" aria-hidden="true">
+            <circle class="hero-ring-bg" cx="34" cy="34" r="28" />
+            <circle id="heroRingFg" class="hero-ring-fg" cx="34" cy="34" r="28" />
+          </svg>
+          <span id="heroConfidence" class="hero-ring-value mono">0%</span>
+        </div>
+      </div>
+
+      <!-- Emotion Breakdown Meters -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span>Expression Breakdown</span>
+          </h2>
+          <div class="action-group">
+            <span id="smoothingBadge" class="telemetry-pill mono">EMA α=0.35</span>
+            <button id="sortMetersBtn" type="button" class="btn btn-toggle btn-sm" aria-pressed="false" title="Toggle between live-sorted by score or fixed order">
+              <span class="icon-slot" data-icon="sort"></span>
+              <span id="sortMetersLabel">Fixed</span>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="emotionMetersContainer" class="emotion-list" aria-live="off"></div>
+        </div>
+      </div>
+
+      <!-- Live 60s Emotion Timeline Chart -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live 60s Emotion Timeline</h2>
+          <span class="telemetry-pill">Hover to inspect</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-canvas-wrap">
+            <canvas id="timelineCanvas" aria-label="Real-time 60 second multi-line emotion timeline chart"></canvas>
+          </div>
+          <div id="chartLegend" class="chart-legend" aria-label="Filter emotion series"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Slide-Over Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="settingsDrawer" class="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 id="settingsTitle">AI Engine &amp; Display Settings</h2>
+      <button id="closeSettingsBtn" type="button" class="btn btn-icon" aria-label="Close settings" data-icon="close"></button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Dual Detection Engine Switcher -->
+      <div class="setting-group">
+        <div class="setting-header">
+          <span class="setting-label">Detection Engine</span>
+          <span id="settingEngineVal" class="setting-value">High Accuracy</span>
+        </div>
+        <div class="segmented-2" role="group" aria-label="Detection engine mode">
+          <button type="button" class="seg-btn" data-engine="accurate" aria-pressed="true">SSD MobileNetV1</button>
+          <button type="button" class="seg-btn" data-engine="fast" aria-pressed="false">TinyFace (Fast)</button>
+        </div>
+        <p class="setting-hint">SSD MobileNetV1 + full 68-pt landmarks gives highest expression accuracy; TinyFace runs faster on older devices.</p>
+      </div>
+
+      <!-- TinyFace Input Size (shown for TinyFace mode) -->
+      <div id="tinyInputSizeGroup" class="setting-group" hidden>
+        <div class="setting-header">
+          <span class="setting-label">TinyFace Input Size</span>
+          <span id="settingInputSizeVal" class="setting-value mono">416 px</span>
+        </div>
+        <div class="segmented-4" role="group" aria-label="TinyFaceDetector input size">
+          <button type="button" class="seg-btn" data-input-size="224" aria-pressed="false">224</button>
+          <button type="button" class="seg-btn" data-input-size="320" aria-pressed="false">320</button>
+          <button type="button" class="seg-btn" data-input-size="416" aria-pressed="true">416</button>
+          <button type="button" class="seg-btn" data-input-size="512" aria-pressed="false">512</button>
+        </div>
+        <p class="setting-hint">416–512 improves accuracy for distant faces; 224–320 maximizes mobile FPS.</p>
+      </div>
+
+      <!-- Detection Interval -->
+      <div class="setting-group">
+        <div class="setting-header">
+          <label class="setting-label" for="settingInterval">Detection Interval</label>
+          <span id="settingIntervalVal" class="setting-value mono">120 ms</span>
+        </div>
+        <input id="settingInterval" type="range" min="50" max="1000" step="50" value="120" />
+        <p class="setting-hint">Minimum delay between inference passes. Lower is smoother; higher saves battery.</p>
+      </div>
+
+      <!-- Face Confidence Threshold -->
+      <div class="setting-group">
+        <div class="setting-header">
+          <label class="setting-label" for="settingThreshold">Face Confidence Threshold</label>
+          <span id="settingThresholdVal" class="setting-value mono">0.55</span>
+        </div>
+        <input id="settingThreshold" type="range" min="0.15" max="0.90" step="0.05" value="0.55" />
+        <p class="setting-hint">Minimum detection score (SSD minConfidence / Tiny scoreThreshold) to accept a face.</p>
+      </div>
+
+      <!-- EMA Temporal Smoothing -->
+      <div class="setting-group">
+        <div class="setting-header">
+          <label class="setting-label" for="settingSmoothing">EMA Smoothing (α)</label>
+          <span id="settingSmoothingVal" class="setting-value mono">0.35 · Balanced</span>
+        </div>
+        <input id="settingSmoothing" type="range" min="0.10" max="1.00" step="0.05" value="0.35" />
+        <p class="setting-hint">Lower α damps bar jitter; α = 1.00 shows raw per-frame scores.</p>
+      </div>
+
+      <!-- Hysteresis Margin -->
+      <div class="setting-group">
+        <div class="setting-header">
+          <label class="setting-label" for="settingHysteresis">Dominant Hysteresis Margin</label>
+          <span id="settingHysteresisVal" class="setting-value mono">8%</span>
+        </div>
+        <input id="settingHysteresis" type="range" min="0" max="25" step="1" value="8" />
+        <p class="setting-hint">New leader must exceed current dominant by this margin (or hold lead 2 consecutive frames) to switch.</p>
+      </div>
+
+      <!-- Feature Toggles -->
+      <div class="setting-group">
+        <div class="toggle-row">
+          <div class="toggle-copy"><span class="toggle-title">Sci-Fi Bounding Box &amp; Label</span><span class="toggle-desc">Corner brackets and floating confidence pill</span></div>
+          <label class="switch"><input id="settingShowBox" type="checkbox" checked /><span class="switch-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-copy"><span class="toggle-title">68-Point Facial Landmarks</span><span class="toggle-desc">Full contour mesh (eyes, brows, nose, jaw, lips)</span></div>
+          <label class="switch"><input id="settingLandmarks" type="checkbox" /><span class="switch-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-copy"><span class="toggle-title">Mirror Camera (Selfie)</span><span class="toggle-desc">Flips camera while keeping overlay text readable</span></div>
+          <label class="switch"><input id="settingMirror" type="checkbox" checked /><span class="switch-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-copy"><span class="toggle-title">Multi-Face Detection</span><span class="toggle-desc">Annotates all faces; bars track largest primary face</span></div>
+          <label class="switch"><input id="settingMultiFace" type="checkbox" /><span class="switch-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-copy"><span class="toggle-title">Sort Meters by Confidence</span><span class="toggle-desc">Dynamically orders bars highest-to-lowest</span></div>
+          <label class="switch"><input id="settingSortByScore" type="checkbox" /><span class="switch-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-copy"><span class="toggle-title">Neutral Baseline Calibration</span><span class="toggle-desc" id="settingCalDesc">Run 3s calibration in Live Camera to activate</span></div>
+          <label class="switch"><input id="settingCalibration" type="checkbox" disabled /><span class="switch-slider"></span></label>
+        </div>
+      </div>
+
+      <!-- Runtime Diagnostics -->
+      <div class="diagnostics-box">
+        <div class="diagnostics-row"><span>TensorFlow.js Backend</span><strong id="diagBackend" class="mono">—</strong></div>
+        <div class="diagnostics-row"><span>Active Engine</span><strong id="diagEngine" class="mono">SSD MobileNetV1</strong></div>
+        <div class="diagnostics-row"><span>Model CDN</span><strong id="diagCdn" class="mono">—</strong></div>
+        <div class="diagnostics-row"><span>Media Resolution</span><strong id="diagResolution" class="mono">—</strong></div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <button id="resetSettingsBtn" type="button" class="btn btn-sm">Reset Defaults</button>
+      <button id="doneSettingsBtn" type="button" class="btn btn-primary btn-sm">Done</button>
+    </div>
+  </aside>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. ICONS — Bespoke Inline SVG Action Library & Brand Reticle Mark
+         ===================================================================== */
+      const svgWrap = (inner, size = 18) =>
+        `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+
+      const ICONS = Object.freeze({
+        brandMark: (ringColor = '#6366f1') => `
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M4 11V6.5A2.5 2.5 0 0 1 6.5 4H11M21 4h4.5A2.5 2.5 0 0 1 28 6.5V11M28 21v4.5A2.5 2.5 0 0 1 25.5 28H21M11 28H6.5A2.5 2.5 0 0 1 4 25.5V21" stroke="${ringColor}" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="16" cy="16" r="8.5" stroke="${ringColor}" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="3.5 2.5"/>
+            <circle cx="12.5" cy="14" r="1.4" fill="currentColor"/>
+            <circle cx="19.5" cy="14" r="1.4" fill="currentColor"/>
+            <path d="M12.5 19.2c1.2 1.7 5.8 1.7 7 0" stroke="${ringColor}" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>`,
+
+        cameraStart:    svgWrap('<path d="M15 10l4.6-3.1A1 1 0 0 1 21 7.7v8.6a1 1 0 0 1-1.4.8L15 14"/><rect x="3" y="6" width="12" height="12" rx="2.5"/>'),
+        cameraStop:     svgWrap('<rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity="0.22"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/>'),
+        switchCamera:   svgWrap('<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>'),
+        uploadPhoto:    svgWrap('<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-4.5-4.5a1.5 1.5 0 0 0-2.1 0L6 19"/>'),
+        calibrate:      svgWrap('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
+        snapshot:       svgWrap('<path d="M4 8h3l1.7-2.5A1.5 1.5 0 0 1 10 4.8h4a1.5 1.5 0 0 1 1.3.7L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13.5" r="3.5"/>'),
+        exportCsv:      svgWrap('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h5"/>'),
+        exportJson:     svgWrap('<path d="M8 4a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2"/><path d="M16 4a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2"/>'),
+        pause:          svgWrap('<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'),
+        play:           svgWrap('<polygon points="6 4 20 12 6 20 6 4"/>'),
+        reset:          svgWrap('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/>'),
+        landmarks:      svgWrap('<path d="M12 3l7 4v10l-7 4-7-4V7l7-4z"/><circle cx="9.5" cy="10.5" r="0.8" fill="currentColor"/><circle cx="14.5" cy="10.5" r="0.8" fill="currentColor"/><path d="M9.5 15.2c1.2 1 3.8 1 5 0"/>'),
+        mirror:         svgWrap('<line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2.5 2.5"/><polygon points="8 7 3 12 8 17 8 7"/><polygon points="16 7 21 12 16 17 16 7"/>'),
+        multiFace:      svgWrap('<circle cx="9" cy="8.5" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16.5 14.5A5 5 0 0 1 21 19"/>'),
+        settings:       svgWrap('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'),
+        fullscreen:     svgWrap('<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>'),
+        exitFullscreen: svgWrap('<path d="M4 14h4v4M20 10h-4V6M14 20v-4h4M10 4v4H6"/>'),
+        themeLight:     svgWrap('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'),
+        themeDark:      svgWrap('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'),
+        statusOk:       svgWrap('<circle cx="12" cy="12" r="9"/><path d="M8.5 12.3l2.3 2.3 4.7-5"/>'),
+        statusWarn:     svgWrap('<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13.5"/><circle cx="12" cy="17" r="0.7" fill="currentColor"/>'),
+        statusError:    svgWrap('<circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>'),
+        statusLoad:     svgWrap('<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>', 24),
+        sort:           svgWrap('<path d="M4 7h12M4 12h8M4 17h4"/><path d="M18 7v10m0 0l-2.5-2.5M18 17l2.5-2.5"/>'),
+        close:          svgWrap('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
+        sparkles:       svgWrap('<path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/>'),
+        standbyFace:    '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="rgba(99,102,241,0.14)" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 3"/><circle cx="14.5" cy="17" r="1.8" fill="#818cf8"/><circle cx="25.5" cy="17" r="1.8" fill="#818cf8"/><line x1="14.5" y1="25" x2="25.5" y2="25" stroke="#818cf8" stroke-width="2" stroke-linecap="round"/></svg>',
+        noFaceIcon:     '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="2"/><path d="M14 14l12 12M26 14L14 26" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      });
+
+      /* =====================================================================
+         2. EMOTION_CONFIG — Single Canonical Registry + 7 Bespoke Vector Faces
+         ===================================================================== */
+      const emotionFaceSvg = (color, tint, features) =>
+        `<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="16.5" fill="${tint}" stroke="${color}" stroke-width="2.2"/>${features}</svg>`;
+
+      const EMOTION_CONFIG = Object.freeze({
+        happy: Object.freeze({
+          key: 'happy', label: 'Happy', color: '#10b981', tint: 'rgba(16, 185, 129, 0.17)', glow: 'rgba(16, 185, 129, 0.28)',
+          svg: emotionFaceSvg('#10b981', 'rgba(16,185,129,0.18)',
+            '<path d="M12.5 16.5c1-2 3.2-2 4.2 0M23.3 16.5c1-2 3.2-2 4.2 0" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M13 23.2c1.8 4.4 12.2 4.4 14 0" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/>'),
+        }),
+        neutral: Object.freeze({
+          key: 'neutral', label: 'Neutral', color: '#94a3b8', tint: 'rgba(148, 163, 184, 0.16)', glow: 'rgba(148, 163, 184, 0.25)',
+          svg: emotionFaceSvg('#94a3b8', 'rgba(148,163,184,0.18)',
+            '<circle cx="14.5" cy="16.8" r="2" fill="#94a3b8"/><circle cx="25.5" cy="16.8" r="2" fill="#94a3b8"/>' +
+            '<line x1="14" y1="25.2" x2="26" y2="25.2" stroke="#94a3b8" stroke-width="2.3" stroke-linecap="round"/>'),
+        }),
+        surprised: Object.freeze({
+          key: 'surprised', label: 'Surprised', color: '#f59e0b', tint: 'rgba(245, 158, 11, 0.17)', glow: 'rgba(245, 158, 11, 0.30)',
+          svg: emotionFaceSvg('#f59e0b', 'rgba(245,158,11,0.18)',
+            '<path d="M12 12.5c1.5-1.3 3.5-1.3 5 0M23 12.5c1.5-1.3 3.5-1.3 5 0" stroke="#f59e0b" stroke-width="1.9" stroke-linecap="round"/>' +
+            '<circle cx="14.5" cy="17.2" r="2.1" fill="#f59e0b"/><circle cx="25.5" cy="17.2" r="2.1" fill="#f59e0b"/>' +
+            '<ellipse cx="20" cy="26.2" rx="3.5" ry="4.4" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="2.2"/>'),
+        }),
+        sad: Object.freeze({
+          key: 'sad', label: 'Sad', color: '#3b82f6', tint: 'rgba(59, 130, 246, 0.17)', glow: 'rgba(59, 130, 246, 0.28)',
+          svg: emotionFaceSvg('#3b82f6', 'rgba(59,130,246,0.18)',
+            '<path d="M12 14.5l4.8-1.8M28 14.5l-4.8-1.8" stroke="#3b82f6" stroke-width="1.9" stroke-linecap="round"/>' +
+            '<circle cx="14.5" cy="18" r="1.9" fill="#3b82f6"/><circle cx="25.5" cy="18" r="1.9" fill="#3b82f6"/>' +
+            '<path d="M14 27.6c2-3.4 10-3.4 12 0" stroke="#3b82f6" stroke-width="2.3" stroke-linecap="round"/>'),
+        }),
+        angry: Object.freeze({
+          key: 'angry', label: 'Angry', color: '#ef4444', tint: 'rgba(239, 68, 68, 0.17)', glow: 'rgba(239, 68, 68, 0.30)',
+          svg: emotionFaceSvg('#ef4444', 'rgba(239,68,68,0.18)',
+            '<path d="M11.8 13.5l5.4 2.4M28.2 13.5l-5.4 2.4" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle cx="14.8" cy="18.2" r="1.9" fill="#ef4444"/><circle cx="25.2" cy="18.2" r="1.9" fill="#ef4444"/>' +
+            '<path d="M14 27.5c2.2-2.6 9.8-2.6 12 0" stroke="#ef4444" stroke-width="2.3" stroke-linecap="round"/>'),
+        }),
+        fearful: Object.freeze({
+          key: 'fearful', label: 'Fearful', color: '#a855f7', tint: 'rgba(168, 85, 247, 0.17)', glow: 'rgba(168, 85, 247, 0.30)',
+          svg: emotionFaceSvg('#a855f7', 'rgba(168,85,247,0.18)',
+            '<path d="M11.8 14c1.6-2 3.8-2.2 5.4-1M28.2 14c-1.6-2-3.8-2.2-5.4-1" stroke="#a855f7" stroke-width="1.9" stroke-linecap="round"/>' +
+            '<circle cx="14.5" cy="17.8" r="2.2" fill="#a855f7"/><circle cx="25.5" cy="17.8" r="2.2" fill="#a855f7"/>' +
+            '<path d="M14.5 26.8c1.2-2 2.4 1.2 3.7 0s2.4-2 3.6 0 2.5 1.2 3.7 0" stroke="#a855f7" stroke-width="2.1" stroke-linecap="round"/>'),
+        }),
+        disgusted: Object.freeze({
+          key: 'disgusted', label: 'Disgusted', color: '#84cc16', tint: 'rgba(132, 204, 22, 0.17)', glow: 'rgba(132, 204, 22, 0.28)',
+          svg: emotionFaceSvg('#84cc16', 'rgba(132,204,22,0.18)',
+            '<path d="M12.2 16l4.6 1.6-4.4 1.6M27.8 16l-4.6 1.6 4.4 1.6" stroke="#84cc16" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M13.8 26.8c2-2.6 4.2-2.6 6.2-.5 2 2 4.2.8 6.2-1.2" stroke="#84cc16" stroke-width="2.2" stroke-linecap="round"/>'),
+        }),
+      });
+
+      const EMOTION_KEYS = Object.freeze(['happy', 'neutral', 'surprised', 'sad', 'angry', 'fearful', 'disgusted']);
+
+      const APP_CONFIG = Object.freeze({
+        APP_NAME: 'AffectSense Pro',
+        APP_VERSION: '3.0.0',
+        TIMELINE_WINDOW_SEC: 60,
+        MAX_HISTORY_POINTS: 3600,
+        RING_CIRCUMFERENCE: 2 * Math.PI * 28,
+        CALIBRATION_DURATION_MS: 3000,
+        HYSTERESIS_STREAK_REQUIRED: 2,
+        STORAGE_KEYS: Object.freeze({
+          THEME: 'affectsense_pro_theme_v3',
+          SETTINGS: 'affectsense_pro_settings_v3',
+        }),
+        CDN_PROVIDERS: Object.freeze([
+          Object.freeze({
+            name: 'jsDelivr',
+            scriptUrl: 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js',
+            modelUri:  'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/',
+          }),
+          Object.freeze({
+            name: 'unpkg',
+            scriptUrl: 'https://unpkg.com/@vladmandic/face-api@1.7.14/dist/face-api.js',
+            modelUri:  'https://unpkg.com/@vladmandic/face-api@1.7.14/model/',
+          }),
+        ]),
+        MODEL_CATALOG: Object.freeze({
+          ssdMobilenetv1:        Object.freeze({ id: 'ssdMobilenetv1',        name: 'SSD MobileNetV1 Detector',   netKey: 'ssdMobilenetv1',        manifest: 'ssd_mobilenetv1_model-weights_manifest.json' }),
+          faceLandmark68Net:     Object.freeze({ id: 'faceLandmark68Net',     name: '68-Point Facial Landmarks',  netKey: 'faceLandmark68Net',     manifest: 'face_landmark_68_model-weights_manifest.json' }),
+          faceExpressionNet:     Object.freeze({ id: 'faceExpressionNet',     name: 'Face Expression Classifier', netKey: 'faceExpressionNet',     manifest: 'face_expression_model-weights_manifest.json' }),
+          tinyFaceDetector:      Object.freeze({ id: 'tinyFaceDetector',      name: 'TinyFace Detector (Fast)',   netKey: 'tinyFaceDetector',      manifest: 'tiny_face_detector_model-weights_manifest.json' }),
+          faceLandmark68TinyNet: Object.freeze({ id: 'faceLandmark68TinyNet', name: '68-Point Tiny Landmarks',    netKey: 'faceLandmark68TinyNet', manifest: 'face_landmark_68_tiny_model-weights_manifest.json' }),
+        }),
+        ENGINE_MODELS: Object.freeze({
+          accurate: Object.freeze(['ssdMobilenetv1', 'faceLandmark68Net', 'faceExpressionNet']),
+          fast:     Object.freeze(['tinyFaceDetector', 'faceLandmark68TinyNet', 'faceExpressionNet']),
+        }),
+        DEFAULT_SETTINGS: Object.freeze({
+          engine: 'accurate',
+          tinyInputSize: 416,
+          intervalMs: 120,
+          scoreThreshold: 0.55,
+          smoothingAlpha: 0.35,
+          hysteresisMargin: 0.08,
+          showBox: true,
+          showLandmarks: false,
+          mirror: true,
+          multiFace: false,
+          sortByScore: false,
+        }),
+      });
+
+      /* =====================================================================
+         3. STATE — Centralized Mutable Application State
+         ===================================================================== */
+      const createZeroScores = () => Object.fromEntries(EMOTION_KEYS.map((k) => [k, 0]));
+
+      const STATE = {
+        modelsLoading: false,
+        loadedModels: new Set(),
+        activeCdnName: '',
+        activeModelUri: '',
+        tfBackend: '...',
+        mode: 'webcam',
+        status: 'loading',
+
+        mediaStream: null,
+        videoDevices: [],
+        activeDeviceId: null,
+        facingMode: 'user',
+
+        uploadedImageUrl: null,
+        uploadedImageLoaded: false,
+
+        // Non-overlapping async loop guards
+        isRunning: false,
+        isDetecting: false,
+        isPaused: false,
+        sessionToken: 0,
+        loopTimerId: null,
+        loopRafId: null,
+        frameTick: 0,
+
+        // Temporal stabilization (EMA + Hysteresis)
+        emaScores: null,
+        currentDominant: null,
+        candidateDominant: null,
+        candidateStreak: 0,
+
+        // Neutral Baseline Calibration
+        calibration: {
+          active: false,
+          endsAt: 0,
+          samples: [],
+          baseline: null,
+          enabled: false,
+          timerId: null,
+        },
+
+        lastDetections: [],
+        lastPrimaryScores: null,
+        lastDominantKey: null,
+        lastDisplaySize: { width: 0, height: 0 },
+        lastQualityWarnings: [],
+
+        timelineSamples: [],
+        hiddenSeries: new Set(),
+        chartHoverX: null,
+
+        session: {
+          activeStartMs: null,
+          accumulatedMs: 0,
+          framesAnalyzed: 0,
+          latencyWindow: [],
+          frameTimestamps: [],
+          emotionCounts: createZeroScores(),
+          prevDominant: null,
+          stableTransitions: 0,
+          totalTransitions: 0,
+          history: [],
+        },
+
+        settings: { ...APP_CONFIG.DEFAULT_SETTINGS },
+        theme: 'dark',
+        lastFaviconColor: '#6366f1',
+      };
+
+      /* =====================================================================
+         4. DOM — Cached Element Registry, Icon Hydration & Canonical Meters
+         ===================================================================== */
+      const DOM = {
+        IDS: [
+          'dynamicFavicon', 'brandLogoSlot', 'statusBadge', 'statusText', 'openSettingsBtn', 'themeToggleBtn',
+          'stageCard', 'modeWebcamBtn', 'modeImageBtn', 'hudBackend', 'liveFps', 'liveLatency', 'liveFaceCount',
+          'stageViewport', 'stageHudTop', 'hudEngineChip', 'hudMirrorChip', 'hudMultiChip', 'hudCalChip',
+          'mediaFrame', 'webcamVideo', 'uploadImage', 'overlayCanvas', 'qualityCoaching',
+          'calibrationOverlay', 'calCountdownNum', 'calProgressHint',
+          'modelLoaderPanel', 'loaderTitle', 'loaderSubtitle', 'loaderProgressTrack', 'loaderProgressBar',
+          'modelProgressList', 'loaderCdnMeta', 'loaderErrorBox', 'retryModelsBtn',
+          'webcamIdlePanel', 'stageStartCameraBtn', 'secureContextAlert', 'cameraErrorAlert',
+          'uploadDropzonePanel', 'browseImageBtn', 'imageFileInput',
+          'startStopCameraBtn', 'startStopIcon', 'startStopLabel', 'uploadNewImageBtn',
+          'switchCameraBtn', 'pauseResumeBtn', 'pauseResumeIcon', 'pauseResumeLabel',
+          'calibrateBtn', 'calibrationToggleBtn',
+          'quickMirrorBtn', 'quickLandmarksBtn', 'quickMultiFaceBtn', 'snapshotBtn', 'fullscreenBtn',
+          'resetSessionBtn', 'statDuration', 'statDurationSub', 'statFrames', 'statPerfSub',
+          'statDominantMood', 'statDominantShare', 'statStability', 'statStabilitySub',
+          'exportJsonBtn', 'exportCsvBtn',
+          'heroCard', 'heroIconOrb', 'heroCalBadge', 'heroLabel', 'heroSecondary', 'heroRingFg', 'heroConfidence',
+          'smoothingBadge', 'sortMetersBtn', 'sortMetersLabel', 'emotionMetersContainer',
+          'timelineCanvas', 'chartLegend',
+          'drawerBackdrop', 'settingsDrawer', 'closeSettingsBtn', 'doneSettingsBtn', 'resetSettingsBtn',
+          'settingEngineVal', 'tinyInputSizeGroup', 'settingInputSizeVal',
+          'settingInterval', 'settingIntervalVal', 'settingThreshold', 'settingThresholdVal',
+          'settingSmoothing', 'settingSmoothingVal', 'settingHysteresis', 'settingHysteresisVal',
+          'settingShowBox', 'settingLandmarks', 'settingMirror', 'settingMultiFace',
+          'settingSortByScore', 'settingCalibration', 'settingCalDesc',
+          'diagBackend', 'diagEngine', 'diagCdn', 'diagResolution', 'toastContainer',
+        ],
+        engineButtons: [],
+        inputSizeButtons: [],
+        emotionMeters: {},
+        legendChips: {},
+        modelRows: {},
+
+        init() {
+          for (const id of this.IDS) {
+            this[id] = document.getElementById(id);
+          }
+          this.engineButtons = Array.from(document.querySelectorAll('[data-engine]'));
+          this.inputSizeButtons = Array.from(document.querySelectorAll('[data-input-size]'));
+
+          // Hydrate all static icon slots from ICONS dictionary
+          document.querySelectorAll('[data-icon]').forEach((el) => {
+            const key = el.dataset.icon;
+            if (ICONS[key]) el.innerHTML = ICONS[key];
+          });
+
+          this.brandLogoSlot.innerHTML = ICONS.brandMark('#6366f1');
+          this.heroIconOrb.innerHTML = ICONS.standbyFace;
+          this.buildEmotionMeters();
+          this.buildChartLegend();
+        },
+
+        buildModelProgressRows(modelIds) {
+          this.modelProgressList.innerHTML = '';
+          this.modelRows = {};
+          for (const id of modelIds) {
+            const m = APP_CONFIG.MODEL_CATALOG[id];
+            const li = document.createElement('li');
+            li.className = 'model-item';
+            const alreadyLoaded = STATE.loadedModels.has(id);
+            li.dataset.status = alreadyLoaded ? 'loaded' : 'queued';
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'model-item-name';
+            nameSpan.textContent = m.name;
+            const statusSpan = document.createElement('span');
+            statusSpan.className = 'model-item-status';
+            statusSpan.textContent = alreadyLoaded ? 'Cached' : 'Queued';
+            li.append(nameSpan, statusSpan);
+            this.modelProgressList.appendChild(li);
+            this.modelRows[id] = { li, statusSpan };
+          }
+        },
+
+        buildEmotionMeters() {
+          this.emotionMetersContainer.innerHTML = '';
+          this.emotionMeters = {};
+          for (const key of EMOTION_KEYS) {
+            const meta = EMOTION_CONFIG[key];
+            const row = document.createElement('div');
+            row.className = 'emotion-row';
+            row.dataset.emotion = key;
+            row.style.setProperty('--row-color', meta.color);
+            row.style.setProperty('--row-tint', meta.tint);
+
+            const top = document.createElement('div');
+            top.className = 'emotion-row-top';
+            const label = document.createElement('span');
+            label.className = 'emotion-row-label';
+            const iconWrap = document.createElement('span');
+            iconWrap.className = 'emotion-row-icon';
+            iconWrap.innerHTML = meta.svg;
+            const text = document.createElement('span');
+            text.textContent = meta.label;
+            label.append(iconWrap, text);
+
+            const pct = document.createElement('span');
+            pct.className = 'emotion-row-pct mono';
+            pct.textContent = '0.0%';
+            top.append(label, pct);
+
+            const track = document.createElement('div');
+            track.className = 'meter-track';
+            const fill = document.createElement('div');
+            fill.className = 'meter-fill';
+            track.appendChild(fill);
+
+            row.append(top, track);
+            this.emotionMetersContainer.appendChild(row);
+            this.emotionMeters[key] = { row, pct, fill };
+          }
+        },
+
+        buildChartLegend() {
+          this.chartLegend.innerHTML = '';
+          this.legendChips = {};
+          for (const key of EMOTION_KEYS) {
+            const meta = EMOTION_CONFIG[key];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'legend-chip';
+            btn.dataset.emotion = key;
+            btn.setAttribute('aria-pressed', 'true');
+            const swatch = document.createElement('span');
+            swatch.className = 'legend-swatch';
+            swatch.style.background = meta.color;
+            const name = document.createElement('span');
+            name.textContent = meta.label;
+            btn.append(swatch, name);
+            this.chartLegend.appendChild(btn);
+            this.legendChips[key] = btn;
+          }
+        },
+      };
+
+      /* =====================================================================
+         5. Toast — Non-Blocking Notification Queue with Custom SVG Icons
+         ===================================================================== */
+      const Toast = {
+        show(message, type = 'info') {
+          const iconKey = type === 'success' ? 'statusOk' : (type === 'error' ? 'statusError' : (type === 'warning' ? 'statusWarn' : 'sparkles'));
+          const toast = document.createElement('div');
+          toast.className = 'toast';
+          toast.dataset.type = type;
+          toast.innerHTML = `<span class="toast-icon">${ICONS[iconKey]}</span><span></span>`;
+          toast.lastElementChild.textContent = message;
+          DOM.toastContainer.appendChild(toast);
+
+          setTimeout(() => {
+            toast.style.transition = 'opacity 180ms ease, transform 180ms ease';
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(8px)';
+            setTimeout(() => toast.remove(), 200);
+          }, 3400);
+        },
+      };
+
+      /* =====================================================================
+         6. ModelManager — Dual-Engine Loader, WebGL/CPU Init & Manifest Checks
+         ===================================================================== */
+      const ModelManager = {
+        isEngineReady(engine = STATE.settings.engine) {
+          const required = APP_CONFIG.ENGINE_MODELS[engine] || APP_CONFIG.ENGINE_MODELS.accurate;
+          return required.every((id) => STATE.loadedModels.has(id));
+        },
+
+        loadScript(url) {
+          return new Promise((resolve, reject) => {
+            const existing = document.querySelector(`script[data-faceapi-src="${url}"]`);
+            if (existing && window.faceapi && window.faceapi.nets) { resolve(); return; }
+            if (existing) existing.remove();
+            const script = document.createElement('script');
+            script.src = url;
+            script.async = true;
+            script.crossOrigin = 'anonymous';
+            script.dataset.faceapiSrc = url;
+            script.onload = () => (window.faceapi && window.faceapi.nets)
+              ? resolve()
+              : reject(new Error(`Loaded ${url}, but window.faceapi is unavailable.`));
+            script.onerror = () => reject(new Error(`Network error fetching ${url}.`));
+            document.head.appendChild(script);
+          });
+        },
+
+        async initTfBackend() {
+          if (!window.faceapi || !window.faceapi.tf) {
+            STATE.tfBackend = 'CPU';
+            return;
+          }
+          const tf = window.faceapi.tf;
+          try {
+            if (typeof tf.setBackend === 'function') {
+              await tf.setBackend('webgl');
+            }
+            await tf.ready();
+          } catch (_) {
+            try {
+              if (typeof tf.setBackend === 'function') await tf.setBackend('cpu');
+              await tf.ready();
+            } catch (__) { /* fallback */ }
+          }
+          const backend = (typeof tf.getBackend === 'function' ? tf.getBackend() : 'cpu') || 'cpu';
+          STATE.tfBackend = backend === 'webgl' ? 'WebGL' : backend.toUpperCase();
+          DOM.hudBackend.textContent = STATE.tfBackend;
+          DOM.diagBackend.textContent = STATE.tfBackend;
+        },
+
+        async validateManifest(modelUri, manifest) {
+          const url = `${modelUri}${manifest}`;
+          const res = await fetch(url, { mode: 'cors', cache: 'default' });
+          if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${manifest}`);
+          const data = await res.json();
+          if (!Array.isArray(data) || !data.length || !Array.isArray(data[0].paths)) {
+            throw new Error(`Invalid manifest JSON for ${manifest}`);
+          }
+        },
+
+        setRowStatus(modelId, status, label) {
+          const row = DOM.modelRows[modelId];
+          if (!row) return;
+          row.li.dataset.status = status;
+          row.statusSpan.textContent = label;
+        },
+
+        setProgress(pct) {
+          const v = Math.max(0, Math.min(100, Math.round(pct)));
+          DOM.loaderProgressBar.style.width = `${v}%`;
+          DOM.loaderProgressTrack.setAttribute('aria-valuenow', String(v));
+        },
+
+        async loadEngineModels(engine = STATE.settings.engine) {
+          if (this.isEngineReady(engine)) {
+            UIController.updateStageVisibility();
+            UIController.syncControlAvailability();
+            if (STATE.mediaStream && STATE.isRunning) {
+              UIController.setStatus(STATE.isPaused ? 'paused' : 'detecting', STATE.isPaused ? 'Paused' : 'Detecting');
+            } else {
+              UIController.setStatus('ready', 'Ready');
+            }
+            return true;
+          }
+          if (STATE.modelsLoading) return false;
+          STATE.modelsLoading = true;
+
+          const requiredIds = APP_CONFIG.ENGINE_MODELS[engine];
+          const wasRunning = STATE.isRunning && !STATE.isPaused;
+          if (wasRunning) DetectionEngine.pause({ silent: true });
+
+          DOM.buildModelProgressRows(requiredIds);
+          DOM.loaderErrorBox.hidden = true;
+          DOM.retryModelsBtn.hidden = true;
+          DOM.loaderTitle.textContent = engine === 'accurate' ? 'Loading High Accuracy Engine' : 'Loading High Speed Engine';
+          DOM.loaderSubtitle.textContent = engine === 'accurate'
+            ? 'Fetching SSD MobileNetV1, full 68-point landmarks, and expression classifier.'
+            : 'Fetching TinyFaceDetector and lightweight 68-point landmarks.';
+          this.setProgress(6);
+
+          UIController.setStatus('loading', 'Loading Models');
+          UIController.updateStageVisibility();
+          UIController.syncControlAvailability();
+
+          const totalSteps = requiredIds.length + 1;
+          let lastError = null;
+
+          for (const provider of APP_CONFIG.CDN_PROVIDERS) {
+            try {
+              DOM.loaderCdnMeta.textContent = `Connecting to ${provider.name} (@vladmandic/face-api@1.7.14)...`;
+              if (!window.faceapi || !window.faceapi.nets) {
+                await this.loadScript(provider.scriptUrl);
+                await this.initTfBackend();
+              } else if (STATE.tfBackend === '...') {
+                await this.initTfBackend();
+              }
+              this.setProgress((1 / totalSteps) * 100);
+              DOM.loaderCdnMeta.textContent = `Model URI: ${provider.modelUri}`;
+
+              for (let i = 0; i < requiredIds.length; i += 1) {
+                const id = requiredIds[i];
+                const meta = APP_CONFIG.MODEL_CATALOG[id];
+                const net = window.faceapi.nets[meta.netKey];
+                if (!net) throw new Error(`Model "${meta.netKey}" missing in runtime.`);
+
+                if (!STATE.loadedModels.has(id)) {
+                  this.setRowStatus(id, 'loading', 'Validating...');
+                  await this.validateManifest(provider.modelUri, meta.manifest);
+                  this.setRowStatus(id, 'loading', 'Downloading...');
+                  await net.loadFromUri(provider.modelUri);
+                  STATE.loadedModels.add(id);
+                }
+                this.setRowStatus(id, 'loaded', 'Loaded');
+                this.setProgress(((i + 2) / totalSteps) * 100);
+              }
+
+              STATE.modelsLoading = false;
+              STATE.activeCdnName = provider.name;
+              STATE.activeModelUri = provider.modelUri;
+              DOM.diagCdn.textContent = provider.name;
+
+              UIController.updateStageVisibility();
+              UIController.syncControlAvailability();
+
+              if (wasRunning && STATE.mediaStream) {
+                DetectionEngine.resume({ silent: true });
+              } else {
+                UIController.setStatus('ready', 'Ready');
+              }
+
+              const engineName = engine === 'accurate' ? 'SSD MobileNetV1 (High Accuracy)' : 'TinyFace (High Speed)';
+              Toast.show(`${engineName} ready on ${STATE.tfBackend}.`, 'success');
+              return true;
+            } catch (err) {
+              lastError = err;
+              for (const id of requiredIds) {
+                if (!STATE.loadedModels.has(id)) this.setRowStatus(id, 'error', 'Failed');
+              }
+            }
+          }
+
+          STATE.modelsLoading = false;
+          DOM.loaderTitle.textContent = 'Model Download Failed';
+          DOM.loaderSubtitle.textContent = 'Verify internet connectivity or firewall permissions, then retry.';
+          DOM.loaderErrorBox.textContent = lastError ? lastError.message : 'Unable to fetch weights from CDN.';
+          DOM.loaderErrorBox.hidden = false;
+          DOM.retryModelsBtn.hidden = false;
+          UIController.setStatus('error', 'Error');
+          UIController.syncControlAvailability();
+          Toast.show('Model loading failed. Click Retry to try again.', 'error');
+          return false;
+        },
+      };
+
+      /* =====================================================================
+         7. CameraManager — 720p Acquisition, Flip, Fullscreen & Full Cleanup
+         ===================================================================== */
+      const CameraManager = {
+        isSecureEnvironment() {
+          if (window.isSecureContext) return true;
+          const h = window.location.hostname;
+          return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+        },
+
+        async refreshVideoDevices() {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+            STATE.videoDevices = [];
+            return [];
+          }
+          try {
+            const list = await navigator.mediaDevices.enumerateDevices();
+            STATE.videoDevices = list.filter((d) => d.kind === 'videoinput');
+            UIController.syncControlAvailability();
+            return STATE.videoDevices;
+          } catch (_) {
+            STATE.videoDevices = [];
+            return [];
+          }
+        },
+
+        describeError(err) {
+          const name = err && err.name ? err.name : '';
+          if (!this.isSecureEnvironment()) {
+            return 'Camera requires HTTPS or http://localhost. Launch via a local dev server or use Photo Analyzer.';
+          }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            return 'Camera API (getUserMedia) is not supported in this browser.';
+          }
+          if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+            return 'Camera permission was denied. Enable camera access in your browser address bar and retry.';
+          }
+          if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+            return 'No webcam detected. Connect a camera or switch to Photo Analyzer mode.';
+          }
+          if (name === 'NotReadableError' || name === 'TrackStartError') {
+            return 'Camera is already in use by another app (Zoom, Teams, OBS). Close it and retry.';
+          }
+          return `Could not start camera: ${err && err.message ? err.message : 'Unknown error'}`;
+        },
+
+        async start(options = {}) {
+          if (!ModelManager.isEngineReady()) {
+            Toast.show('Please wait for AI models to finish loading.', 'warning');
+            return false;
+          }
+
+          DOM.cameraErrorAlert.hidden = true;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            DOM.cameraErrorAlert.textContent = this.describeError(new Error('Unsupported'));
+            DOM.cameraErrorAlert.hidden = false;
+            UIController.setStatus('error', 'Error');
+            return false;
+          }
+
+          this.stop({ silent: true });
+
+          const videoConstraints = {
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          };
+          if (options.deviceId) {
+            videoConstraints.deviceId = { exact: options.deviceId };
+          } else {
+            videoConstraints.facingMode = { ideal: options.facingMode || STATE.facingMode };
+          }
+
+          let stream = null;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+          } catch (err) {
+            if (err && err.name === 'OverconstrainedError') {
+              try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+              } catch (fallbackErr) {
+                DOM.cameraErrorAlert.textContent = this.describeError(fallbackErr);
+                DOM.cameraErrorAlert.hidden = false;
+                UIController.setStatus('error', 'Error');
+                Toast.show('Unable to acquire camera stream.', 'error');
+                return false;
+              }
+            } else {
+              DOM.cameraErrorAlert.textContent = this.describeError(err);
+              DOM.cameraErrorAlert.hidden = false;
+              UIController.setStatus('error', 'Error');
+              Toast.show('Camera permission or hardware error.', 'error');
+              return false;
+            }
+          }
+
+          try {
+            STATE.mediaStream = stream;
+            const track = stream.getVideoTracks()[0];
+            let isRear = options.facingMode === 'environment';
+            if (track && typeof track.getSettings === 'function') {
+              const s = track.getSettings();
+              STATE.activeDeviceId = s.deviceId || options.deviceId || null;
+              if (s.facingMode) {
+                STATE.facingMode = s.facingMode;
+                isRear = s.facingMode === 'environment';
+              } else if (track.label && /back|rear|environment/i.test(track.label)) {
+                isRear = true;
+              }
+            }
+
+            if (options.autoAdjustMirror) {
+              STATE.settings.mirror = !isRear;
+              UIController.syncSettingsUI();
+            }
+
+            const video = DOM.webcamVideo;
+            video.srcObject = stream;
+            video.classList.toggle('mirrored', STATE.settings.mirror);
+
+            await new Promise((resolve, reject) => {
+              if (video.readyState >= 1 && video.videoWidth > 0) { resolve(); return; }
+              const cleanup = () => {
+                video.removeEventListener('loadedmetadata', onMeta);
+                video.removeEventListener('error', onErr);
+              };
+              const onMeta = () => { cleanup(); resolve(); };
+              const onErr = () => { cleanup(); reject(new Error('Failed to load video metadata.')); };
+              video.addEventListener('loadedmetadata', onMeta, { once: true });
+              video.addEventListener('error', onErr, { once: true });
+            });
+
+            await video.play();
+            await this.refreshVideoDevices();
+
+            UIController.setMediaAspectRatio(video.videoWidth, video.videoHeight);
+            DOM.diagResolution.textContent = `${video.videoWidth} × ${video.videoHeight}`;
+            UIController.updateStageVisibility();
+
+            await new Promise((r) => requestAnimationFrame(r));
+            CanvasRenderer.syncDimensions(video);
+
+            DetectionEngine.start();
+            UIController.syncControlAvailability();
+            Toast.show(`Camera active (${video.videoWidth}×${video.videoHeight}).`, 'success');
+            return true;
+          } catch (err) {
+            this.stop({ silent: true });
+            DOM.cameraErrorAlert.textContent = this.describeError(err);
+            DOM.cameraErrorAlert.hidden = false;
+            UIController.setStatus('error', 'Error');
+            return false;
+          }
+        },
+
+        stop({ silent = false } = {}) {
+          CalibrationManager.cancel();
+          DetectionEngine.stop();
+          CanvasRenderer.clear();
+          QualityAnalyzer.clear();
+
+          if (STATE.mediaStream) {
+            for (const track of STATE.mediaStream.getTracks()) {
+              try { track.stop(); } catch (_) { /* ignore */ }
+            }
+            STATE.mediaStream = null;
+          }
+
+          if (DOM.webcamVideo) {
+            try { DOM.webcamVideo.pause(); } catch (_) { /* ignore */ }
+            DOM.webcamVideo.srcObject = null;
+          }
+
+          STATE.lastDetections = [];
+          STATE.lastPrimaryScores = null;
+          STATE.lastDominantKey = null;
+          STATE.isPaused = false;
+          DOM.liveFps.textContent = '0.0';
+          DOM.liveLatency.textContent = '-- ms';
+          DOM.liveFaceCount.textContent = '0';
+          DOM.diagResolution.textContent = '—';
+
+          if (ModelManager.isEngineReady() && STATE.mode === 'webcam') {
+            UIController.setStatus('ready', 'Ready');
+          }
+          if (!silent) {
+            UIController.renderStandby();
+            UIController.updateSessionSummary();
+            Toast.show('Camera stopped and hardware released.', 'info');
+          }
+
+          UIController.updateStageVisibility();
+          UIController.syncControlAvailability();
+        },
+
+        async switchCamera() {
+          if (!STATE.mediaStream) return;
+          await this.refreshVideoDevices();
+          const isMobile = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+          if (isMobile) {
+            const nextFacing = STATE.facingMode === 'user' ? 'environment' : 'user';
+            STATE.facingMode = nextFacing;
+            const ok = await this.start({ facingMode: nextFacing, autoAdjustMirror: true });
+            if (ok) Toast.show(`Switched to ${nextFacing === 'user' ? 'Front' : 'Back'} camera.`, 'info');
+            return;
+          }
+
+          if (STATE.videoDevices.length > 1) {
+            const idx = STATE.videoDevices.findIndex((d) => d.deviceId === STATE.activeDeviceId);
+            const next = STATE.videoDevices[(idx + 1) % STATE.videoDevices.length];
+            const ok = await this.start({ deviceId: next.deviceId, autoAdjustMirror: true });
+            if (ok) Toast.show(`Switched to ${next.label || 'next camera'}.`, 'info');
+            return;
+          }
+          STATE.facingMode = STATE.facingMode === 'user' ? 'environment' : 'user';
+          await this.start({ facingMode: STATE.facingMode, autoAdjustMirror: true });
+        },
+
+        async toggleFullscreen() {
+          try {
+            if (!document.fullscreenElement) {
+              const target = DOM.stageCard;
+              if (target.requestFullscreen) await target.requestFullscreen();
+              else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+            } else {
+              if (document.exitFullscreen) await document.exitFullscreen();
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+          } catch (_) {
+            Toast.show('Fullscreen is not supported in this browser view.', 'warning');
+          }
+        },
+      };
+
+      /* =====================================================================
+         8. QualityAnalyzer — Live Lighting, Backlight & Framing Diagnostics
+         ===================================================================== */
+      const QualityAnalyzer = {
+        sampleCanvas: null,
+        sampleCtx: null,
+
+        ensureCanvas() {
+          if (!this.sampleCanvas) {
+            this.sampleCanvas = document.createElement('canvas');
+            this.sampleCanvas.width = 48;
+            this.sampleCanvas.height = 48;
+            this.sampleCtx = this.sampleCanvas.getContext('2d', { willReadFrequently: true });
+          }
+        },
+
+        measureRegionLuminance(mediaEl, sx, sy, sw, sh) {
+          this.ensureCanvas();
+          const ctx = this.sampleCtx;
+          ctx.clearRect(0, 0, 48, 48);
+          ctx.drawImage(mediaEl, sx, sy, sw, sh, 0, 0, 48, 48);
+          const data = ctx.getImageData(0, 0, 48, 48).data;
+          let sum = 0;
+          const pixels = data.length / 4;
+          for (let i = 0; i < data.length; i += 4) {
+            sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          }
+          return sum / pixels;
+        },
+
+        evaluate(mediaEl, primaryDetection) {
+          if (!mediaEl || !primaryDetection || !primaryDetection.detection) {
+            this.clear();
+            return [];
+          }
+          const natW = mediaEl.videoWidth || mediaEl.naturalWidth;
+          const natH = mediaEl.videoHeight || mediaEl.naturalHeight;
+          if (!natW || !natH) return [];
+
+          const box = primaryDetection.detection.box;
+          const warnings = [];
+
+          // 1. Face size & distance check
+          const areaRatio = (box.width * box.height) / (natW * natH);
+          const widthRatio = box.width / natW;
+          if (areaRatio < 0.032 || widthRatio < 0.16) {
+            warnings.push('Move closer to camera');
+          }
+
+          // 2. Framing & edge clipping check
+          const cx = (box.x + box.width / 2) / natW;
+          const cy = (box.y + box.height / 2) / natH;
+          const edgeClipped = box.x < natW * 0.02 || box.y < natH * 0.02 || (box.x + box.width) > natW * 0.98 || (box.y + box.height) > natH * 0.98;
+          if (edgeClipped || Math.abs(cx - 0.5) > 0.34 || Math.abs(cy - 0.5) > 0.34) {
+            warnings.push('Center face in frame');
+          }
+
+          // 3. Luminance & backlight check on sampled face vs full frame
+          try {
+            const sx = Math.max(0, Math.floor(box.x));
+            const sy = Math.max(0, Math.floor(box.y));
+            const sw = Math.max(8, Math.min(natW - sx, Math.floor(box.width)));
+            const sh = Math.max(8, Math.min(natH - sy, Math.floor(box.height)));
+            const faceLum = this.measureRegionLuminance(mediaEl, sx, sy, sw, sh);
+            const frameLum = this.measureRegionLuminance(mediaEl, 0, 0, natW, natH);
+
+            if (faceLum < 52) {
+              warnings.push('Low lighting detected');
+            } else if (faceLum > 220 || (frameLum - faceLum > 72 && faceLum < 105)) {
+              warnings.push('Strong backlight / overexposed');
+            }
+          } catch (_) {
+            // Skip pixel read if canvas is tainted
+          }
+
+          STATE.lastQualityWarnings = warnings;
+          this.renderPills(warnings);
+          return warnings;
+        },
+
+        renderPills(warnings) {
+          DOM.qualityCoaching.innerHTML = '';
+          for (const msg of warnings.slice(0, 2)) {
+            const pill = document.createElement('span');
+            pill.className = 'coaching-pill';
+            pill.innerHTML = `<span class="icon-slot">${ICONS.statusWarn}</span><span></span>`;
+            pill.lastElementChild.textContent = msg;
+            DOM.qualityCoaching.appendChild(pill);
+          }
+        },
+
+        clear() {
+          STATE.lastQualityWarnings = [];
+          if (DOM.qualityCoaching) DOM.qualityCoaching.innerHTML = '';
+        },
+      };
+
+      /* =====================================================================
+         9. CalibrationManager — 3-Second Neutral Baseline Bias Correction
+         ===================================================================== */
+      const CalibrationManager = {
+        start() {
+          if (!STATE.mediaStream || !STATE.isRunning) {
+            Toast.show('Start Live Camera before running neutral calibration.', 'warning');
+            return;
+          }
+          if (STATE.isPaused) DetectionEngine.resume({ silent: true });
+
+          this.cancel();
+          const cal = STATE.calibration;
+          cal.active = true;
+          cal.samples = [];
+          cal.endsAt = Date.now() + APP_CONFIG.CALIBRATION_DURATION_MS;
+
+          DOM.calibrationOverlay.hidden = false;
+          DOM.calCountdownNum.textContent = '3';
+          DOM.calProgressHint.textContent = 'Sampling resting facial bias...';
+          UIController.setStatus('calibrating', 'Calibrating...');
+          UIController.syncControlAvailability();
+
+          cal.timerId = setInterval(() => {
+            const remainingMs = cal.endsAt - Date.now();
+            if (remainingMs <= 0) {
+              this.finish();
+              return;
+            }
+            const sec = Math.ceil(remainingMs / 1000);
+            DOM.calCountdownNum.textContent = String(sec);
+            DOM.calProgressHint.textContent = `Captured ${cal.samples.length} resting frames...`;
+          }, 100);
+        },
+
+        addSample(rawScores) {
+          if (!STATE.calibration.active) return;
+          STATE.calibration.samples.push({ ...rawScores });
+        },
+
+        finish() {
+          const cal = STATE.calibration;
+          if (cal.timerId) { clearInterval(cal.timerId); cal.timerId = null; }
+          cal.active = false;
+          DOM.calibrationOverlay.hidden = true;
+
+          if (cal.samples.length < 3) {
+            UIController.setStatus(STATE.isRunning ? 'detecting' : 'ready', STATE.isRunning ? 'Detecting' : 'Ready');
+            UIController.syncControlAvailability();
+            Toast.show('Calibration needs at least 3 clear face frames. Keep your face centered and retry.', 'warning');
+            return;
+          }
+
+          // Average resting expression distribution
+          const mean = createZeroScores();
+          for (const sample of cal.samples) {
+            for (const k of EMOTION_KEYS) mean[k] += sample[k] || 0;
+          }
+          for (const k of EMOTION_KEYS) mean[k] /= cal.samples.length;
+
+          // Compute resting bias offset for non-neutral emotions (leaving small 0.03 natural floor)
+          const bias = createZeroScores();
+          for (const k of EMOTION_KEYS) {
+            bias[k] = k === 'neutral' ? 0 : Math.max(0, mean[k] - 0.03);
+          }
+
+          cal.baseline = { mean, bias, sampleCount: cal.samples.length, createdAt: new Date().toISOString() };
+          cal.enabled = true;
+          DetectionEngine.resetStabilizers();
+
+          UIController.setStatus('detecting', 'Detecting');
+          UIController.syncCalibrationUI();
+          UIController.syncControlAvailability();
+          Toast.show(`Neutral baseline calibrated from ${cal.samples.length} frames!`, 'success');
+        },
+
+        cancel() {
+          const cal = STATE.calibration;
+          if (cal.timerId) { clearInterval(cal.timerId); cal.timerId = null; }
+          cal.active = false;
+          cal.samples = [];
+          if (DOM.calibrationOverlay) DOM.calibrationOverlay.hidden = true;
+        },
+
+        toggle(forceValue) {
+          if (!STATE.calibration.baseline) return;
+          STATE.calibration.enabled = typeof forceValue === 'boolean' ? forceValue : !STATE.calibration.enabled;
+          DetectionEngine.resetStabilizers();
+          UIController.syncCalibrationUI();
+          if (STATE.mode === 'image' && STATE.uploadedImageLoaded) {
+            DetectionEngine.analyzeStaticImage();
+          }
+          Toast.show(`Neutral baseline calibration ${STATE.calibration.enabled ? 'enabled' : 'disabled'}.`, 'info');
+        },
+
+        apply(rawScores) {
+          const cal = STATE.calibration;
+          if (!cal.enabled || !cal.baseline) return { ...rawScores };
+
+          const adjusted = {};
+          let sum = 0;
+          for (const k of EMOTION_KEYS) {
+            adjusted[k] = k === 'neutral'
+              ? rawScores.neutral
+              : Math.max(0, (rawScores[k] || 0) - (cal.baseline.bias[k] || 0));
+            sum += adjusted[k];
+          }
+
+          // Guard extreme resting skews where every adjusted signal approaches 0
+          if (sum < 0.12) {
+            adjusted.neutral = Math.max(adjusted.neutral, 0.25);
+            sum = EMOTION_KEYS.reduce((acc, k) => acc + adjusted[k], 0);
+          }
+
+          const normalized = {};
+          for (const k of EMOTION_KEYS) {
+            normalized[k] = sum > 0 ? adjusted[k] / sum : (k === 'neutral' ? 1 : 0);
+          }
+          return normalized;
+        },
+      };
+
+      /* =====================================================================
+         10. DetectionEngine — Dual Engines, Guarded Loop, EMA + Hysteresis
+         ===================================================================== */
+      const DetectionEngine = {
+        getDetectorOptions() {
+          if (STATE.settings.engine === 'accurate') {
+            return new window.faceapi.SsdMobilenetv1Options({
+              minConfidence: STATE.settings.scoreThreshold,
+            });
+          }
+          return new window.faceapi.TinyFaceDetectorOptions({
+            inputSize: STATE.settings.tinyInputSize,
+            scoreThreshold: STATE.settings.scoreThreshold,
+          });
+        },
+
+        normalizeExpressions(raw) {
+          const out = {};
+          for (const k of EMOTION_KEYS) {
+            const v = raw && typeof raw[k] === 'number' && Number.isFinite(raw[k]) ? raw[k] : 0;
+            out[k] = Math.max(0, Math.min(1, v));
+          }
+          return out;
+        },
+
+        applyEMA(scores, bypass = false) {
+          const alpha = STATE.settings.smoothingAlpha;
+          if (bypass || !STATE.emaScores || alpha >= 0.999) {
+            STATE.emaScores = { ...scores };
+            return { ...scores };
+          }
+          const smoothed = {};
+          for (const k of EMOTION_KEYS) {
+            smoothed[k] = alpha * scores[k] + (1 - alpha) * STATE.emaScores[k];
+          }
+          STATE.emaScores = smoothed;
+          return { ...smoothed };
+        },
+
+        resolveDominantWithHysteresis(scores, bypass = false) {
+          const ranked = this.rankExpressions(scores);
+          const leader = ranked[0];
+          if (bypass || !STATE.currentDominant) {
+            STATE.currentDominant = leader.key;
+            STATE.candidateDominant = null;
+            STATE.candidateStreak = 0;
+            return { dominant: leader, runnerUp: ranked[1] };
+          }
+
+          if (leader.key === STATE.currentDominant) {
+            STATE.candidateDominant = null;
+            STATE.candidateStreak = 0;
+          } else {
+            const currentScore = scores[STATE.currentDominant] || 0;
+            const margin = leader.score - currentScore;
+            if (margin >= STATE.settings.hysteresisMargin) {
+              STATE.currentDominant = leader.key;
+              STATE.candidateDominant = null;
+              STATE.candidateStreak = 0;
+            } else {
+              if (STATE.candidateDominant === leader.key) {
+                STATE.candidateStreak += 1;
+              } else {
+                STATE.candidateDominant = leader.key;
+                STATE.candidateStreak = 1;
+              }
+              if (STATE.candidateStreak >= APP_CONFIG.HYSTERESIS_STREAK_REQUIRED) {
+                STATE.currentDominant = leader.key;
+                STATE.candidateDominant = null;
+                STATE.candidateStreak = 0;
+              }
+            }
+          }
+
+          const activeKey = STATE.currentDominant;
+          const dominant = { key: activeKey, score: scores[activeKey] || 0 };
+          const runnerUp = ranked.find((r) => r.key !== activeKey) || ranked[1];
+          return { dominant, runnerUp };
+        },
+
+        resetStabilizers() {
+          STATE.emaScores = null;
+          STATE.currentDominant = null;
+          STATE.candidateDominant = null;
+          STATE.candidateStreak = 0;
+        },
+
+        rankExpressions(scores) {
+          return EMOTION_KEYS.map((key) => ({ key, score: scores[key] || 0 })).sort((a, b) => b.score - a.score);
+        },
+
+        selectPrimaryDetection(detections) {
+          if (!detections || !detections.length) return { primary: null, primaryIndex: -1 };
+          if (detections.length === 1) return { primary: detections[0], primaryIndex: 0 };
+          let bestIdx = 0;
+          let bestArea = -1;
+          for (let i = 0; i < detections.length; i += 1) {
+            const b = detections[i].detection.box;
+            const area = b.width * b.height;
+            if (area > bestArea) { bestArea = area; bestIdx = i; }
+          }
+          return { primary: detections[bestIdx], primaryIndex: bestIdx };
+        },
+
+        async runInference(mediaEl) {
+          const opts = this.getDetectorOptions();
+          const useTinyLandmarks = STATE.settings.engine === 'fast';
+          const wantLandmarks = STATE.settings.showLandmarks;
+
+          if (STATE.settings.multiFace) {
+            let task = window.faceapi.detectAllFaces(mediaEl, opts);
+            if (wantLandmarks) task = task.withFaceLandmarks(useTinyLandmarks);
+            const res = await task.withFaceExpressions();
+            return Array.isArray(res) ? res : [];
+          }
+          let task = window.faceapi.detectSingleFace(mediaEl, opts);
+          if (wantLandmarks) task = task.withFaceLandmarks(useTinyLandmarks);
+          const res = await task.withFaceExpressions();
+          return res ? [res] : [];
+        },
+
+        start() {
+          if (!ModelManager.isEngineReady() || !STATE.mediaStream) return;
+          this.stopTimers();
+          STATE.isRunning = true;
+          STATE.isPaused = false;
+          STATE.sessionToken += 1;
+          if (STATE.session.activeStartMs === null) STATE.session.activeStartMs = Date.now();
+          UIController.setStatus('detecting', 'Detecting');
+          UIController.syncControlAvailability();
+          this.scheduleNext(0, STATE.sessionToken);
+        },
+
+        stop() {
+          STATE.isRunning = false;
+          STATE.isPaused = false;
+          STATE.sessionToken += 1;
+          this.stopTimers();
+          if (STATE.session.activeStartMs !== null) {
+            STATE.session.accumulatedMs += Date.now() - STATE.session.activeStartMs;
+            STATE.session.activeStartMs = null;
+          }
+          this.resetStabilizers();
+        },
+
+        pause({ silent = false } = {}) {
+          if (!STATE.isRunning || STATE.isPaused) return;
+          CalibrationManager.cancel();
+          STATE.isPaused = true;
+          STATE.sessionToken += 1;
+          this.stopTimers();
+          if (STATE.session.activeStartMs !== null) {
+            STATE.session.accumulatedMs += Date.now() - STATE.session.activeStartMs;
+            STATE.session.activeStartMs = null;
+          }
+          if (!silent) {
+            UIController.setStatus('paused', 'Paused');
+            UIController.syncControlAvailability();
+            UIController.updateSessionSummary();
+            Toast.show('Detection paused.', 'info');
+          }
+        },
+
+        resume({ silent = false } = {}) {
+          if (!STATE.isRunning || !STATE.isPaused || !STATE.mediaStream) return;
+          STATE.isPaused = false;
+          STATE.sessionToken += 1;
+          STATE.session.activeStartMs = Date.now();
+          if (!silent) {
+            UIController.setStatus('detecting', 'Detecting');
+            UIController.syncControlAvailability();
+            Toast.show('Detection resumed.', 'info');
+          }
+          this.scheduleNext(0, STATE.sessionToken);
+        },
+
+        stopTimers() {
+          if (STATE.loopTimerId !== null) { clearTimeout(STATE.loopTimerId); STATE.loopTimerId = null; }
+          if (STATE.loopRafId !== null) { cancelAnimationFrame(STATE.loopRafId); STATE.loopRafId = null; }
+        },
+
+        scheduleNext(delayMs, token) {
+          if (!STATE.isRunning || STATE.isPaused || token !== STATE.sessionToken) return;
+          this.stopTimers();
+          STATE.loopTimerId = setTimeout(() => {
+            STATE.loopTimerId = null;
+            if (!STATE.isRunning || STATE.isPaused || token !== STATE.sessionToken) return;
+            STATE.loopRafId = requestAnimationFrame(() => {
+              STATE.loopRafId = null;
+              this.detectWebcamFrame(token);
+            });
+          }, Math.max(0, delayMs));
+        },
+
+        async detectWebcamFrame(token) {
+          if (!STATE.isRunning || STATE.isPaused || token !== STATE.sessionToken || STATE.isDetecting) return;
+          const video = DOM.webcamVideo;
+          if (!video || video.paused || video.ended || video.readyState < 2 || !video.videoWidth) {
+            this.scheduleNext(STATE.settings.intervalMs, token);
+            return;
+          }
+
+          STATE.isDetecting = true;
+          const t0 = performance.now();
+          try {
+            const rawDetections = await this.runInference(video);
+            if (!STATE.isRunning || STATE.isPaused || token !== STATE.sessionToken) return;
+
+            this.processDetectionOutcome({
+              rawDetections,
+              mediaEl: video,
+              latencyMs: performance.now() - t0,
+              isMirrored: STATE.settings.mirror,
+              isStaticImage: false,
+            });
+          } catch (err) {
+            console.error('Inference error:', err);
+          } finally {
+            STATE.isDetecting = false;
+            if (STATE.isRunning && !STATE.isPaused && token === STATE.sessionToken) {
+              const nextDelay = Math.max(16, STATE.settings.intervalMs - (performance.now() - t0));
+              this.scheduleNext(nextDelay, token);
+            }
+          }
+        },
+
+        async analyzeStaticImage() {
+          if (!ModelManager.isEngineReady() || !STATE.uploadedImageLoaded) return;
+          const img = DOM.uploadImage;
+          if (!img || !img.naturalWidth) return;
+
+          this.resetStabilizers();
+          UIController.setStatus('detecting', 'Analyzing...');
+          const t0 = performance.now();
+          try {
+            CanvasRenderer.syncDimensions(img);
+            const rawDetections = await this.runInference(img);
+            this.processDetectionOutcome({
+              rawDetections,
+              mediaEl: img,
+              latencyMs: performance.now() - t0,
+              isMirrored: false,
+              isStaticImage: true,
+            });
+            if (rawDetections.length > 0) {
+              UIController.setStatus('ready', 'Photo Analyzed');
+            } else {
+              UIController.setStatus('no-face', 'No Face Detected');
+              Toast.show('No face detected. Try lowering Face Confidence Threshold in Settings.', 'warning');
+            }
+          } catch (err) {
+            console.error('Photo analysis error:', err);
+            UIController.setStatus('error', 'Error');
+            Toast.show('Failed to analyze photo.', 'error');
+          }
+        },
+
+        processDetectionOutcome({ rawDetections, mediaEl, latencyMs, isMirrored, isStaticImage }) {
+          const now = Date.now();
+          STATE.frameTick += 1;
+          const { primary, primaryIndex } = this.selectPrimaryDetection(rawDetections);
+          STATE.lastDetections = rawDetections;
+
+          // Latency & FPS metrics
+          STATE.session.latencyWindow.push(latencyMs);
+          if (STATE.session.latencyWindow.length > 15) STATE.session.latencyWindow.shift();
+          const avgLatency = STATE.session.latencyWindow.reduce((a, b) => a + b, 0) / STATE.session.latencyWindow.length;
+          DOM.liveLatency.textContent = `${Math.round(avgLatency)} ms`;
+          DOM.liveFaceCount.textContent = String(rawDetections.length);
+
+          if (!isStaticImage) {
+            STATE.session.frameTimestamps.push(now);
+            const cutoff = now - 2000;
+            while (STATE.session.frameTimestamps.length && STATE.session.frameTimestamps[0] < cutoff) {
+              STATE.session.frameTimestamps.shift();
+            }
+            const spanSec = STATE.session.frameTimestamps.length > 1 ? (now - STATE.session.frameTimestamps[0]) / 1000 : 0;
+            DOM.liveFps.textContent = (spanSec > 0.1 ? (STATE.session.frameTimestamps.length - 1) / spanSec : 0).toFixed(1);
+          } else {
+            DOM.liveFps.textContent = 'Photo';
+          }
+
+          if (!primary) {
+            STATE.lastPrimaryScores = null;
+            STATE.lastDominantKey = null;
+            QualityAnalyzer.clear();
+            CanvasRenderer.render(rawDetections, mediaEl, isMirrored, -1, null, null);
+            if (!isStaticImage && !STATE.calibration.active) UIController.setStatus('no-face', 'No Face Detected');
+            UIController.renderNoFace();
+            return;
+          }
+
+          // Run input quality & lighting diagnostics every 4 frames (or every photo)
+          if (isStaticImage || STATE.frameTick % 4 === 1) {
+            QualityAnalyzer.evaluate(mediaEl, primary);
+          }
+
+          const rawScores = this.normalizeExpressions(primary.expressions);
+
+          // Collect raw resting samples during 3-second calibration
+          if (STATE.calibration.active && !isStaticImage) {
+            CalibrationManager.addSample(rawScores);
+          }
+
+          // Apply Neutral Baseline Calibration -> EMA -> Dominant Hysteresis
+          const calibratedScores = CalibrationManager.apply(rawScores);
+          const displayScores = this.applyEMA(calibratedScores, isStaticImage);
+          const { dominant, runnerUp } = this.resolveDominantWithHysteresis(displayScores, isStaticImage);
+
+          STATE.lastPrimaryScores = displayScores;
+          STATE.lastDominantKey = dominant.key;
+
+          CanvasRenderer.render(rawDetections, mediaEl, isMirrored, primaryIndex, displayScores, dominant.key);
+          if (!isStaticImage && !STATE.calibration.active) UIController.setStatus('detecting', 'Detecting');
+
+          this.recordSessionPoint({
+            timestampMs: now,
+            faceCount: rawDetections.length,
+            dominantKey: dominant.key,
+            dominantConfidence: dominant.score,
+            latencyMs,
+            scores: displayScores,
+          });
+
+          UIController.updateDynamicFavicon(EMOTION_CONFIG[dominant.key].color);
+          UIController.renderEmotionReadings(displayScores, dominant, runnerUp, rawDetections.length);
+          UIController.updateSessionSummary();
+          TimelineChart.draw();
+        },
+
+        recordSessionPoint({ timestampMs, faceCount, dominantKey, dominantConfidence, latencyMs, scores }) {
+          const s = STATE.session;
+          s.framesAnalyzed += 1;
+          s.emotionCounts[dominantKey] = (s.emotionCounts[dominantKey] || 0) + 1;
+          if (s.prevDominant !== null) {
+            s.totalTransitions += 1;
+            if (s.prevDominant === dominantKey) s.stableTransitions += 1;
+          }
+          s.prevDominant = dominantKey;
+
+          s.history.push({
+            timestamp: new Date(timestampMs).toISOString(),
+            elapsedSec: Number((this.getActiveDurationMs() / 1000).toFixed(2)),
+            faceCount,
+            engine: STATE.settings.engine,
+            calibrated: Boolean(STATE.calibration.enabled && STATE.calibration.baseline),
+            dominantEmotion: dominantKey,
+            dominantConfidence: Number(dominantConfidence.toFixed(4)),
+            latencyMs: Math.round(latencyMs),
+            expressions: Object.fromEntries(EMOTION_KEYS.map((k) => [k, Number((scores[k] || 0).toFixed(4))])),
+          });
+          if (s.history.length > APP_CONFIG.MAX_HISTORY_POINTS) s.history.shift();
+
+          STATE.timelineSamples.push({ t: timestampMs, dominantKey, scores: { ...scores } });
+          const cutoff = timestampMs - APP_CONFIG.TIMELINE_WINDOW_SEC * 1000;
+          while (STATE.timelineSamples.length && STATE.timelineSamples[0].t < cutoff) {
+            STATE.timelineSamples.shift();
+          }
+          UIController.syncExportAvailability();
+        },
+
+        getActiveDurationMs() {
+          return STATE.session.accumulatedMs + (STATE.session.activeStartMs !== null ? Date.now() - STATE.session.activeStartMs : 0);
+        },
+
+        resetSession() {
+          STATE.session = {
+            activeStartMs: STATE.isRunning && !STATE.isPaused ? Date.now() : null,
+            accumulatedMs: 0,
+            framesAnalyzed: 0,
+            latencyWindow: [],
+            frameTimestamps: [],
+            emotionCounts: createZeroScores(),
+            prevDominant: null,
+            stableTransitions: 0,
+            totalTransitions: 0,
+            history: [],
+          };
+          STATE.timelineSamples = [];
+          this.resetStabilizers();
+          if (!STATE.isRunning && !(STATE.mode === 'image' && STATE.uploadedImageLoaded)) {
+            UIController.renderStandby();
+          }
+          UIController.updateSessionSummary();
+          UIController.syncExportAvailability();
+          TimelineChart.draw();
+          Toast.show('Session telemetry and timeline reset.', 'info');
+        },
+      };
+
+      /* =====================================================================
+         11. CanvasRenderer — Retina Overlay, Sci-Fi Brackets & Readable Mirroring
+         ===================================================================== */
+      const CanvasRenderer = {
+        syncDimensions(mediaEl) {
+          if (!mediaEl || !DOM.overlayCanvas) return { width: 0, height: 0 };
+          const width = Math.round(mediaEl.clientWidth);
+          const height = Math.round(mediaEl.clientHeight);
+          if (width <= 0 || height <= 0) return { width: 0, height: 0 };
+
+          const displaySize = { width, height };
+          STATE.lastDisplaySize = displaySize;
+
+          if (window.faceapi && typeof window.faceapi.matchDimensions === 'function') {
+            window.faceapi.matchDimensions(DOM.overlayCanvas, displaySize);
+          }
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          DOM.overlayCanvas.width = Math.round(width * dpr);
+          DOM.overlayCanvas.height = Math.round(height * dpr);
+          DOM.overlayCanvas.style.width = `${width}px`;
+          DOM.overlayCanvas.style.height = `${height}px`;
+          return displaySize;
+        },
+
+        clear() {
+          const canvas = DOM.overlayCanvas;
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.restore();
+        },
+
+        render(rawDetections, mediaEl, isMirrored, primaryIndex = 0, primaryScores = null, primaryDomKey = null) {
+          const canvas = DOM.overlayCanvas;
+          if (!canvas || !mediaEl) return;
+          const width = Math.round(mediaEl.clientWidth);
+          const height = Math.round(mediaEl.clientHeight);
+          if (width <= 0 || height <= 0) return;
+
+          if (width !== STATE.lastDisplaySize.width || height !== STATE.lastDisplaySize.height) {
+            this.syncDimensions(mediaEl);
+          }
+
+          const displaySize = STATE.lastDisplaySize;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const ctx = canvas.getContext('2d');
+
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          if (rawDetections && rawDetections.length > 0 && window.faceapi) {
+            const resized = window.faceapi.resizeResults(rawDetections, displaySize);
+            this.drawScene(ctx, resized, displaySize, isMirrored, primaryIndex, primaryScores, primaryDomKey);
+          }
+          ctx.restore();
+        },
+
+        drawScene(ctx, resizedDetections, size, isMirrored, primaryIndex = 0, primaryScores = null, primaryDomKey = null) {
+          if (!resizedDetections || !resizedDetections.length) return;
+          const { showBox, showLandmarks } = STATE.settings;
+          const scale = Math.max(0.85, Math.min(1.6, size.width / 640));
+
+          for (let i = 0; i < resizedDetections.length; i += 1) {
+            const item = resizedDetections[i];
+            if (!item || !item.detection) continue;
+
+            const isPrimary = i === primaryIndex;
+            const scores = isPrimary && primaryScores
+              ? primaryScores
+              : CalibrationManager.apply(DetectionEngine.normalizeExpressions(item.expressions));
+            const domKey = (isPrimary && primaryDomKey) ? primaryDomKey : DetectionEngine.rankExpressions(scores)[0].key;
+            const domScore = scores[domKey] || 0;
+            const meta = EMOTION_CONFIG[domKey];
+
+            const rawBox = item.detection.box;
+            // Mathematical mirror transform preserves exact alignment AND un-inverted text
+            const boxX = isMirrored ? size.width - (rawBox.x + rawBox.width) : rawBox.x;
+            const boxY = rawBox.y;
+            const boxW = rawBox.width;
+            const boxH = rawBox.height;
+
+            if (showLandmarks && item.landmarks) {
+              this.drawLandmarks(ctx, item.landmarks, size.width, isMirrored, meta.color, scale);
+            }
+            if (showBox) {
+              this.drawSciFiBox(ctx, boxX, boxY, boxW, boxH, meta.color, isPrimary, scale);
+              const tag = resizedDetections.length > 1 && isPrimary ? 'PRIMARY · ' : '';
+              const label = `${tag}${meta.label} ${Math.round(domScore * 100)}%`;
+              this.drawFloatingLabel(ctx, label, boxX, boxY, boxW, boxH, size, meta.color, scale);
+            }
+          }
+        },
+
+        drawSciFiBox(ctx, x, y, w, h, color, isPrimary, scale) {
+          const corner = Math.min(22 * scale, w * 0.25, h * 0.25);
+          const radius = Math.min(10 * scale, w * 0.12);
+
+          ctx.save();
+          // Subtle perimeter guide
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = isPrimary ? 0.36 : 0.26;
+          ctx.lineWidth = Math.max(1, 1.15 * scale);
+          this.strokeRoundedRect(ctx, x, y, w, h, radius);
+
+          // Luminous sci-fi corner brackets
+          ctx.globalAlpha = isPrimary ? 1 : 0.78;
+          ctx.lineWidth = (isPrimary ? 2.8 : 1.9) * scale;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = color;
+          ctx.shadowBlur = isPrimary ? 10 * scale : 0;
+
+          ctx.beginPath();
+          ctx.moveTo(x, y + corner); ctx.lineTo(x, y + radius); ctx.quadraticCurveTo(x, y, x + radius, y); ctx.lineTo(x + corner, y);
+          ctx.moveTo(x + w - corner, y); ctx.lineTo(x + w - radius, y); ctx.quadraticCurveTo(x + w, y, x + w, y + radius); ctx.lineTo(x + w, y + corner);
+          ctx.moveTo(x + w, y + h - corner); ctx.lineTo(x + w, y + h - radius); ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h); ctx.lineTo(x + w - corner, y + h);
+          ctx.moveTo(x + corner, y + h); ctx.lineTo(x + radius, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - radius); ctx.lineTo(x, y + h - corner);
+          ctx.stroke();
+          ctx.restore();
+        },
+
+        drawFloatingLabel(ctx, text, boxX, boxY, boxW, boxH, size, color, scale) {
+          ctx.save();
+          const fontSize = Math.round(12.5 * scale);
+          ctx.font = `700 ${fontSize}px Inter, system-ui, -apple-system, sans-serif`;
+          const dotR = 3.8 * scale;
+          const padX = 10 * scale;
+          const dotSpace = dotR * 2 + 7 * scale;
+          const pillH = Math.round(26 * scale);
+          const pillW = Math.ceil(ctx.measureText(text).width + padX * 2 + dotSpace);
+
+          const labelX = Math.max(6, Math.min(size.width - pillW - 6, boxX));
+          let labelY = boxY - pillH - 8 * scale;
+          if (labelY < 6) labelY = Math.min(size.height - pillH - 6, boxY + boxH + 8 * scale);
+
+          ctx.fillStyle = 'rgba(7, 11, 20, 0.88)';
+          this.fillRoundedRect(ctx, labelX, labelY, pillW, pillH, 8 * scale);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(1.25, 1.5 * scale);
+          this.strokeRoundedRect(ctx, labelX, labelY, pillW, pillH, 8 * scale);
+
+          // Colored emotion indicator dot
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(labelX + padX + dotR, labelY + pillH / 2, dotR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Un-inverted crisp text
+          ctx.fillStyle = '#f8fafc';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, labelX + padX + dotSpace, labelY + pillH / 2 + 0.5);
+          ctx.restore();
+        },
+
+        drawLandmarks(ctx, landmarks, frameWidth, isMirrored, accentColor, scale) {
+          const mapPt = (pt) => ({ x: isMirrored ? frameWidth - pt.x : pt.x, y: pt.y });
+          const groups = [
+            { pts: landmarks.getJawOutline(), close: false },
+            { pts: landmarks.getLeftEyeBrow(), close: false },
+            { pts: landmarks.getRightEyeBrow(), close: false },
+            { pts: landmarks.getNose(), close: false },
+            { pts: landmarks.getLeftEye(), close: true },
+            { pts: landmarks.getRightEye(), close: true },
+            { pts: landmarks.getMouth(), close: true },
+          ];
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.82)';
+          ctx.lineWidth = Math.max(1, 1.2 * scale);
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+
+          for (const g of groups) {
+            if (!g.pts || g.pts.length < 2) continue;
+            ctx.beginPath();
+            const p0 = mapPt(g.pts[0]);
+            ctx.moveTo(p0.x, p0.y);
+            for (let i = 1; i < g.pts.length; i += 1) {
+              const p = mapPt(g.pts[i]);
+              ctx.lineTo(p.x, p.y);
+            }
+            if (g.close) ctx.closePath();
+            ctx.stroke();
+          }
+
+          const dotR = Math.max(1.3, 1.75 * scale);
+          ctx.fillStyle = accentColor;
+          for (const pt of (landmarks.positions || [])) {
+            const p = mapPt(pt);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        },
+
+        roundedRectPath(ctx, x, y, w, h, r) {
+          const radius = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + radius, y);
+          ctx.arcTo(x + w, y, x + w, y + h, radius);
+          ctx.arcTo(x + w, y + h, x, y + h, radius);
+          ctx.arcTo(x, y + h, x, y, radius);
+          ctx.arcTo(x, y, x + w, y, radius);
+          ctx.closePath();
+        },
+        fillRoundedRect(ctx, x, y, w, h, r) { this.roundedRectPath(ctx, x, y, w, h, r); ctx.fill(); },
+        strokeRoundedRect(ctx, x, y, w, h, r) { this.roundedRectPath(ctx, x, y, w, h, r); ctx.stroke(); },
+      };
+
+      /* =====================================================================
+         12. TimelineChart — Dependency-Free HiDPI 60s Graph + Hover Tooltips
+         ===================================================================== */
+      const TimelineChart = {
+        resizeObserver: null,
+        pad: { top: 14, right: 14, bottom: 24, left: 36 },
+
+        init() {
+          const canvas = DOM.timelineCanvas;
+          if (!canvas) return;
+          if (typeof ResizeObserver !== 'undefined') {
+            this.resizeObserver = new ResizeObserver(() => this.draw());
+            this.resizeObserver.observe(canvas.parentElement);
+          }
+          canvas.addEventListener('pointermove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            STATE.chartHoverX = e.clientX - rect.left;
+            this.draw();
+          });
+          canvas.addEventListener('pointerleave', () => {
+            STATE.chartHoverX = null;
+            this.draw();
+          });
+          this.draw();
+        },
+
+        draw() {
+          const canvas = DOM.timelineCanvas;
+          if (!canvas || !canvas.parentElement) return;
+
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const width = Math.max(240, Math.round(rect.width));
+          const height = Math.max(150, Math.round(rect.height));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+          }
+
+          const ctx = canvas.getContext('2d');
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, width, height);
+
+          const styles = getComputedStyle(document.documentElement);
+          const gridColor = styles.getPropertyValue('--chart-grid').trim() || 'rgba(148,163,184,0.14)';
+          const labelColor = styles.getPropertyValue('--chart-label').trim() || '#94a3b8';
+          const tooltipBg = styles.getPropertyValue('--chart-tooltip-bg').trim() || 'rgba(9,14,26,0.94)';
+
+          const pad = this.pad;
+          const plotW = width - pad.left - pad.right;
+          const plotH = height - pad.top - pad.bottom;
+
+          // Gridlines & Y-axis labels
+          ctx.font = '600 10.5px ui-monospace, Consolas, monospace';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          for (const pct of [0, 25, 50, 75, 100]) {
+            const y = pad.top + plotH * (1 - pct / 100);
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad.left, y);
+            ctx.lineTo(pad.left + plotW, y);
+            ctx.stroke();
+            ctx.fillStyle = labelColor;
+            ctx.fillText(`${pct}%`, pad.left - 6, y);
+          }
+
+          // X-axis ticks
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          for (const tick of [{ f: 0, t: '-60s' }, { f: 0.25, t: '-45s' }, { f: 0.5, t: '-30s' }, { f: 0.75, t: '-15s' }, { f: 1, t: 'Now' }]) {
+            const x = pad.left + plotW * tick.f;
+            ctx.fillStyle = labelColor;
+            ctx.fillText(tick.t, tick.f === 1 ? x - 8 : x, pad.top + plotH + 7);
+          }
+
+          const samples = STATE.timelineSamples;
+          if (!samples.length) {
+            ctx.font = '500 12px Inter, system-ui, sans-serif';
+            ctx.fillStyle = labelColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Emotion trends appear here once tracking starts', pad.left + plotW / 2, pad.top + plotH / 2);
+            ctx.restore();
+            return;
+          }
+
+          const nowMs = samples[samples.length - 1].t;
+          const windowMs = APP_CONFIG.TIMELINE_WINDOW_SEC * 1000;
+          const latestDom = samples[samples.length - 1].dominantKey;
+          const sampleX = (s) => pad.left + Math.max(0, Math.min(1, 1 - (nowMs - s.t) / windowMs)) * plotW;
+
+          // Plot visible series
+          for (const key of EMOTION_KEYS) {
+            if (STATE.hiddenSeries.has(key)) continue;
+            const meta = EMOTION_CONFIG[key];
+            let peak = 0;
+            for (const s of samples) if ((s.scores[key] || 0) > peak) peak = s.scores[key];
+            if (peak < 0.02 && key !== latestDom) continue;
+
+            const isDom = key === latestDom;
+            const pts = samples.map((s) => ({
+              x: sampleX(s),
+              y: pad.top + (1 - Math.max(0, Math.min(1, s.scores[key] || 0))) * plotH,
+            }));
+
+            if (pts.length === 1) {
+              ctx.fillStyle = meta.color;
+              ctx.beginPath();
+              ctx.arc(pts[0].x, pts[0].y, isDom ? 4 : 3, 0, Math.PI * 2);
+              ctx.fill();
+              continue;
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i += 1) {
+              const prev = pts[i - 1];
+              const curr = pts[i];
+              ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + curr.x) / 2, (prev.y + curr.y) / 2);
+            }
+            const last = pts[pts.length - 1];
+            ctx.lineTo(last.x, last.y);
+
+            ctx.strokeStyle = meta.color;
+            ctx.lineWidth = isDom ? 2.4 : 1.45;
+            ctx.globalAlpha = isDom ? 1 : 0.72;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            if (isDom) {
+              ctx.lineTo(last.x, pad.top + plotH);
+              ctx.lineTo(pts[0].x, pad.top + plotH);
+              ctx.closePath();
+              const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+              grad.addColorStop(0, meta.tint);
+              grad.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = grad;
+              ctx.globalAlpha = 0.85;
+              ctx.fill();
+
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = meta.color;
+              ctx.beginPath();
+              ctx.arc(last.x, last.y, 3.6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // Interactive Hover Crosshair & Tooltip
+          if (STATE.chartHoverX !== null && STATE.chartHoverX >= pad.left && STATE.chartHoverX <= pad.left + plotW) {
+            let nearest = samples[0];
+            let bestDist = Infinity;
+            for (const s of samples) {
+              const d = Math.abs(sampleX(s) - STATE.chartHoverX);
+              if (d < bestDist) { bestDist = d; nearest = s; }
+            }
+            if (bestDist <= 40) {
+              const hx = sampleX(nearest);
+              ctx.save();
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+              ctx.setLineDash([4, 3]);
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(hx, pad.top);
+              ctx.lineTo(hx, pad.top + plotH);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              const ranked = DetectionEngine.rankExpressions(nearest.scores)
+                .filter((r) => !STATE.hiddenSeries.has(r.key))
+                .slice(0, 4);
+
+              for (const r of ranked) {
+                const hy = pad.top + (1 - r.score) * plotH;
+                ctx.fillStyle = EMOTION_CONFIG[r.key].color;
+                ctx.beginPath();
+                ctx.arc(hx, hy, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+              }
+
+              const ageSec = ((nowMs - nearest.t) / 1000).toFixed(1);
+              const header = ageSec === '0.0' ? 'Now' : `-${ageSec}s`;
+              const tipW = 132;
+              const tipH = 26 + ranked.length * 16;
+              let tipX = hx + 10;
+              if (tipX + tipW > width - 6) tipX = hx - tipW - 10;
+              tipX = Math.max(pad.left + 4, tipX);
+              const tipY = pad.top + 4;
+
+              ctx.fillStyle = tooltipBg;
+              CanvasRenderer.fillRoundedRect(ctx, tipX, tipY, tipW, tipH, 8);
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+              ctx.lineWidth = 1;
+              CanvasRenderer.strokeRoundedRect(ctx, tipX, tipY, tipW, tipH, 8);
+
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = '700 10px ui-monospace, Consolas, monospace';
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'top';
+              ctx.fillText(header, tipX + 9, tipY + 7);
+
+              ranked.forEach((r, idx) => {
+                const meta = EMOTION_CONFIG[r.key];
+                const ry = tipY + 23 + idx * 16;
+                ctx.fillStyle = meta.color;
+                ctx.beginPath();
+                ctx.arc(tipX + 12, ry + 5, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(meta.label, tipX + 20, ry);
+                ctx.font = '700 10.5px ui-monospace, Consolas, monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${Math.round(r.score * 100)}%`, tipX + tipW - 9, ry);
+              });
+              ctx.restore();
+            }
+          }
+
+          ctx.restore();
+        },
+      };
+
+      /* =====================================================================
+         13. ExportManager — Branded Annotated PNG Snapshot, JSON & CSV
+         ===================================================================== */
+      const ExportManager = {
+        timestampSlug() {
+          const d = new Date();
+          const p2 = (n) => String(n).padStart(2, '0');
+          return `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+        },
+
+        downloadBlob(blob, filename) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2500);
+        },
+
+        captureSnapshot() {
+          try {
+            const isWebcam = STATE.mode === 'webcam';
+            const mediaEl = isWebcam ? DOM.webcamVideo : DOM.uploadImage;
+            const natW = isWebcam ? mediaEl.videoWidth : mediaEl.naturalWidth;
+            const natH = isWebcam ? mediaEl.videoHeight : mediaEl.naturalHeight;
+            if (!mediaEl || !natW || !natH) {
+              Toast.show('Start Live Camera or upload a photo before capturing.', 'warning');
+              return;
+            }
+
+            const scale = Math.min(1, 1600 / Math.max(natW, natH));
+            const outW = Math.round(natW * scale);
+            const outH = Math.round(natH * scale);
+            const footerH = Math.max(58, Math.round(outH * 0.095));
+
+            const offscreen = document.createElement('canvas');
+            offscreen.width = outW;
+            offscreen.height = outH + footerH;
+            const ctx = offscreen.getContext('2d');
+            const isMirrored = isWebcam && STATE.settings.mirror;
+
+            // 1. Frame (mirrored if selfie mirror active)
+            ctx.save();
+            if (isMirrored) { ctx.translate(outW, 0); ctx.scale(-1, 1); }
+            ctx.drawImage(mediaEl, 0, 0, outW, outH);
+            ctx.restore();
+
+            // 2. Aligned overlays (readable un-inverted text)
+            const detections = STATE.lastDetections || [];
+            const { primary, primaryIndex } = DetectionEngine.selectPrimaryDetection(detections);
+            if (detections.length && window.faceapi) {
+              const resized = window.faceapi.resizeResults(detections, { width: outW, height: outH });
+              CanvasRenderer.drawScene(ctx, resized, { width: outW, height: outH }, isMirrored, primaryIndex, STATE.lastPrimaryScores, STATE.lastDominantKey);
+            }
+
+            // 3. Branded Emotion Summary Footer
+            this.drawBrandedFooter(ctx, outW, outH, footerH, primary, detections.length);
+
+            const filename = `affectsenseshot-${this.timestampSlug()}.png`;
+            if (typeof offscreen.toBlob === 'function') {
+              offscreen.toBlob((blob) => {
+                if (!blob) { Toast.show('Failed to encode PNG snapshot.', 'error'); return; }
+                this.downloadBlob(blob, filename);
+                Toast.show(`Snapshot saved as ${filename}`, 'success');
+              }, 'image/png');
+            } else {
+              const a = document.createElement('a');
+              a.href = offscreen.toDataURL('image/png');
+              a.download = filename;
+              a.click();
+              Toast.show(`Snapshot saved as ${filename}`, 'success');
+            }
+          } catch (err) {
+            console.error('Snapshot error:', err);
+            Toast.show('Could not capture annotated snapshot.', 'error');
+          }
+        },
+
+        drawBrandedFooter(ctx, outW, outH, footerH, primary, faceCount) {
+          const scores = STATE.lastPrimaryScores || (primary && primary.expressions ? CalibrationManager.apply(DetectionEngine.normalizeExpressions(primary.expressions)) : null);
+          let domText = 'No Face Detected';
+          let accent = '#6366f1';
+          if (scores) {
+            const key = STATE.lastDominantKey || DetectionEngine.rankExpressions(scores)[0].key;
+            const meta = EMOTION_CONFIG[key];
+            domText = `${meta.label} · ${Math.round((scores[key] || 0) * 100)}%`;
+            accent = meta.color;
+          }
+
+          ctx.save();
+          ctx.fillStyle = '#090e1a';
+          ctx.fillRect(0, outH, outW, footerH);
+          ctx.fillStyle = accent;
+          ctx.fillRect(0, outH, outW, 3);
+
+          const padX = Math.max(16, Math.round(outW * 0.024));
+          const midY = outH + footerH / 2 + 1;
+          const mainSize = Math.max(14, Math.round(footerH * 0.30));
+          const subSize = Math.max(11, Math.round(footerH * 0.21));
+
+          // Colored emotion beacon dot
+          const r = Math.max(5, Math.round(footerH * 0.11));
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.arc(padX + r, midY, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = `700 ${mainSize}px Inter, system-ui, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(domText, padX + r * 2 + 12, midY - subSize * 0.38);
+
+          const engineTag = STATE.settings.engine === 'accurate' ? 'SSD MobileNetV1' : 'TinyFace';
+          const calTag = (STATE.calibration.enabled && STATE.calibration.baseline) ? ' · Calibrated' : '';
+          const faceTag = faceCount > 1 ? ` · ${faceCount} Faces` : '';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = `500 ${subSize}px Inter, system-ui, sans-serif`;
+          ctx.fillText(`${engineTag}${calTag}${faceTag}`, padX + r * 2 + 12, midY + mainSize * 0.56);
+
+          // Right side brand & timestamp
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = `700 ${subSize + 1}px Inter, system-ui, sans-serif`;
+          ctx.fillText(APP_CONFIG.APP_NAME, outW - padX, midY - subSize * 0.38);
+          ctx.fillStyle = '#64748b';
+          ctx.font = `500 ${subSize}px ui-monospace, Consolas, monospace`;
+          ctx.fillText(new Date().toLocaleString(), outW - padX, midY + mainSize * 0.56);
+          ctx.restore();
+        },
+
+        buildSummary() {
+          const s = STATE.session;
+          const durationMs = DetectionEngine.getActiveDurationMs();
+          const avgLatencyMs = s.latencyWindow.length
+            ? Math.round(s.latencyWindow.reduce((a, b) => a + b, 0) / s.latencyWindow.length)
+            : 0;
+          const avgFps = durationMs > 500 ? Number((s.framesAnalyzed / (durationMs / 1000)).toFixed(1)) : 0;
+
+          let dominantMood = null;
+          let maxCount = 0;
+          const distribution = {};
+          for (const k of EMOTION_KEYS) {
+            const c = s.emotionCounts[k] || 0;
+            distribution[k] = s.framesAnalyzed > 0 ? Number(((c / s.framesAnalyzed) * 100).toFixed(1)) : 0;
+            if (c > maxCount) { maxCount = c; dominantMood = k; }
+          }
+
+          const stabilityPct = s.totalTransitions > 0
+            ? Number(((s.stableTransitions / s.totalTransitions) * 100).toFixed(1))
+            : (s.framesAnalyzed > 0 ? 100 : null);
+
+          return {
+            durationSeconds: Number((durationMs / 1000).toFixed(2)),
+            durationFormatted: UIController.formatDuration(durationMs),
+            framesAnalyzed: s.framesAnalyzed,
+            avgFps,
+            avgLatencyMs,
+            dominantMood,
+            dominantMoodSharePct: dominantMood ? distribution[dominantMood] : 0,
+            moodStabilityPct: stabilityPct,
+            emotionDistributionPct: distribution,
+          };
+        },
+
+        exportJSON() {
+          try {
+            if (!STATE.session.history.length) { Toast.show('No session records to export yet.', 'warning'); return; }
+            const payload = {
+              app: APP_CONFIG.APP_NAME,
+              version: APP_CONFIG.APP_VERSION,
+              exportedAt: new Date().toISOString(),
+              backend: STATE.tfBackend,
+              settings: { ...STATE.settings },
+              calibration: STATE.calibration.baseline
+                ? { enabled: STATE.calibration.enabled, ...STATE.calibration.baseline }
+                : null,
+              summary: this.buildSummary(),
+              history: STATE.session.history,
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const filename = `affectsensesession-${this.timestampSlug()}.json`;
+            this.downloadBlob(blob, filename);
+            Toast.show(`Exported ${filename}`, 'success');
+          } catch (err) {
+            console.error('JSON export error:', err);
+            Toast.show('Failed to export JSON.', 'error');
+          }
+        },
+
+        exportCSV() {
+          try {
+            if (!STATE.session.history.length) { Toast.show('No session records to export yet.', 'warning'); return; }
+            const esc = (v) => {
+              const s = String(v ?? '');
+              return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+            };
+            const headers = ['timestamp', 'elapsed_sec', 'engine', 'calibrated', 'face_count', 'dominant_emotion', 'dominant_confidence', 'latency_ms', ...EMOTION_KEYS];
+            const rows = [headers.join(',')];
+            for (const e of STATE.session.history) {
+              rows.push([
+                e.timestamp, e.elapsedSec, e.engine, e.calibrated, e.faceCount,
+                e.dominantEmotion, e.dominantConfidence, e.latencyMs,
+                ...EMOTION_KEYS.map((k) => e.expressions[k] ?? 0),
+              ].map(esc).join(','));
+            }
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+            const filename = `affectsensesession-${this.timestampSlug()}.csv`;
+            this.downloadBlob(blob, filename);
+            Toast.show(`Exported ${filename}`, 'success');
+          } catch (err) {
+            console.error('CSV export error:', err);
+            Toast.show('Failed to export CSV.', 'error');
+          }
+        },
+      };
+
+      /* =====================================================================
+         14. UIController — Events, Theme, Favicon, Settings, Resize & Layout
+         ===================================================================== */
+      const UIController = {
+        mediaResizeObserver: null,
+        durationTimerId: null,
+
+        init() {
+          DOM.init();
+          this.loadPersistedState();
+          this.applyTheme(STATE.theme);
+          this.syncSettingsUI();
+          this.syncCalibrationUI();
+          this.bindEvents();
+          this.initResizeWatchers();
+          TimelineChart.init();
+
+          if (!CameraManager.isSecureEnvironment()) DOM.secureContextAlert.hidden = false;
+
+          this.updateStageVisibility();
+          this.syncControlAvailability();
+          this.syncExportAvailability();
+          this.updateSessionSummary();
+
+          this.durationTimerId = setInterval(() => {
+            if (STATE.session.activeStartMs !== null) this.updateSessionSummary();
+          }, 1000);
+
+          ModelManager.loadEngineModels(STATE.settings.engine);
+        },
+
+        loadPersistedState() {
+          try {
+            const t = localStorage.getItem(APP_CONFIG.STORAGE_KEYS.THEME);
+            if (t === 'light' || t === 'dark') STATE.theme = t;
+          } catch (_) { /* ignore */ }
+
+          try {
+            const raw = localStorage.getItem(APP_CONFIG.STORAGE_KEYS.SETTINGS);
+            if (!raw) return;
+            const p = JSON.parse(raw);
+            STATE.settings = {
+              ...APP_CONFIG.DEFAULT_SETTINGS,
+              engine: (p.engine === 'accurate' || p.engine === 'fast') ? p.engine : APP_CONFIG.DEFAULT_SETTINGS.engine,
+              tinyInputSize: [224, 320, 416, 512].includes(Number(p.tinyInputSize)) ? Number(p.tinyInputSize) : APP_CONFIG.DEFAULT_SETTINGS.tinyInputSize,
+              intervalMs: this.clamp(p.intervalMs, 50, 1000, APP_CONFIG.DEFAULT_SETTINGS.intervalMs),
+              scoreThreshold: this.clamp(p.scoreThreshold, 0.15, 0.90, APP_CONFIG.DEFAULT_SETTINGS.scoreThreshold),
+              smoothingAlpha: this.clamp(p.smoothingAlpha, 0.10, 1.00, APP_CONFIG.DEFAULT_SETTINGS.smoothingAlpha),
+              hysteresisMargin: this.clamp(p.hysteresisMargin, 0, 0.25, APP_CONFIG.DEFAULT_SETTINGS.hysteresisMargin),
+              showBox: typeof p.showBox === 'boolean' ? p.showBox : APP_CONFIG.DEFAULT_SETTINGS.showBox,
+              showLandmarks: typeof p.showLandmarks === 'boolean' ? p.showLandmarks : APP_CONFIG.DEFAULT_SETTINGS.showLandmarks,
+              mirror: typeof p.mirror === 'boolean' ? p.mirror : APP_CONFIG.DEFAULT_SETTINGS.mirror,
+              multiFace: typeof p.multiFace === 'boolean' ? p.multiFace : APP_CONFIG.DEFAULT_SETTINGS.multiFace,
+              sortByScore: typeof p.sortByScore === 'boolean' ? p.sortByScore : APP_CONFIG.DEFAULT_SETTINGS.sortByScore,
+            };
+          } catch (_) {
+            STATE.settings = { ...APP_CONFIG.DEFAULT_SETTINGS };
+          }
+        },
+
+        saveSettings() {
+          try { localStorage.setItem(APP_CONFIG.STORAGE_KEYS.SETTINGS, JSON.stringify(STATE.settings)); } catch (_) { /* ignore */ }
+        },
+
+        clamp(val, min, max, fallback) {
+          const n = Number(val);
+          return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+        },
+
+        applyTheme(theme) {
+          STATE.theme = theme;
+          document.documentElement.setAttribute('data-theme', theme);
+          DOM.themeToggleBtn.innerHTML = theme === 'dark' ? ICONS.themeLight : ICONS.themeDark;
+          try { localStorage.setItem(APP_CONFIG.STORAGE_KEYS.THEME, theme); } catch (_) { /* ignore */ }
+          TimelineChart.draw();
+        },
+
+        updateDynamicFavicon(hexColor) {
+          if (!hexColor || hexColor === STATE.lastFaviconColor) return;
+          STATE.lastFaviconColor = hexColor;
+          DOM.brandLogoSlot.innerHTML = ICONS.brandMark(hexColor);
+          const encodedColor = encodeURIComponent(hexColor);
+          DOM.dynamicFavicon.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='${encodedColor}' stroke-width='3.8' stroke-dasharray='18 8'/%3E%3Ccircle cx='24' cy='28' r='2.8' fill='%23f8fafc'/%3E%3Ccircle cx='40' cy='28' r='2.8' fill='%23f8fafc'/%3E%3Cpath d='M23 39c3 4.5 15 4.5 18 0' fill='none' stroke='${encodedColor}' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E`;
+        },
+
+        setStatus(stateKey, label) {
+          STATE.status = stateKey;
+          DOM.statusBadge.dataset.state = stateKey;
+          DOM.statusText.textContent = label;
+        },
+
+        setMediaAspectRatio(w, h) {
+          if (w > 0 && h > 0) DOM.mediaFrame.style.setProperty('--media-ar', String(w / h));
+        },
+
+        updateStageVisibility() {
+          const ready = ModelManager.isEngineReady() && !STATE.modelsLoading;
+          const isWebcam = STATE.mode === 'webcam';
+          const streaming = Boolean(STATE.mediaStream);
+          const hasImage = Boolean(STATE.uploadedImageLoaded);
+          const showMedia = ready && ((isWebcam && streaming) || (!isWebcam && hasImage));
+
+          DOM.modelLoaderPanel.hidden = ready;
+          DOM.webcamIdlePanel.hidden = !ready || !isWebcam || streaming;
+          DOM.uploadDropzonePanel.hidden = !ready || isWebcam || hasImage;
+          DOM.mediaFrame.hidden = !showMedia;
+          DOM.webcamVideo.hidden = !(isWebcam && streaming);
+          DOM.uploadImage.hidden = !(!isWebcam && hasImage);
+
+          DOM.stageHudTop.hidden = !showMedia;
+          DOM.hudEngineChip.textContent = STATE.settings.engine === 'accurate' ? 'SSD MobileNetV1' : `TinyFace ${STATE.settings.tinyInputSize}`;
+          DOM.hudMirrorChip.hidden = !(isWebcam && STATE.settings.mirror);
+          DOM.hudMultiChip.hidden = !STATE.settings.multiFace;
+          DOM.hudCalChip.hidden = !(STATE.calibration.enabled && STATE.calibration.baseline);
+
+          DOM.startStopCameraBtn.hidden = !isWebcam;
+          DOM.switchCameraBtn.hidden = !isWebcam;
+          DOM.pauseResumeBtn.hidden = !isWebcam;
+          DOM.calibrateBtn.hidden = !isWebcam;
+          DOM.quickMirrorBtn.hidden = !isWebcam;
+          DOM.uploadNewImageBtn.hidden = isWebcam;
+        },
+
+        syncControlAvailability() {
+          const ready = ModelManager.isEngineReady() && !STATE.modelsLoading;
+          const isWebcam = STATE.mode === 'webcam';
+          const streaming = Boolean(STATE.mediaStream);
+          const hasImage = Boolean(STATE.uploadedImageLoaded);
+
+          DOM.stageStartCameraBtn.disabled = !ready;
+          DOM.browseImageBtn.disabled = !ready;
+          DOM.uploadNewImageBtn.disabled = !ready;
+          DOM.startStopCameraBtn.disabled = !ready;
+
+          DOM.startStopCameraBtn.classList.toggle('btn-danger', streaming);
+          DOM.startStopCameraBtn.classList.toggle('btn-primary', !streaming);
+          DOM.startStopIcon.innerHTML = streaming ? ICONS.cameraStop : ICONS.cameraStart;
+          DOM.startStopLabel.textContent = streaming ? 'Stop Camera' : 'Start Camera';
+
+          DOM.switchCameraBtn.disabled = !(streaming && (STATE.videoDevices.length > 1 || 'ontouchstart' in window || navigator.maxTouchPoints > 0));
+          DOM.pauseResumeBtn.disabled = !streaming || STATE.calibration.active;
+          DOM.pauseResumeIcon.innerHTML = STATE.isPaused ? ICONS.play : ICONS.pause;
+          DOM.pauseResumeLabel.textContent = STATE.isPaused ? 'Resume' : 'Pause';
+
+          DOM.calibrateBtn.disabled = !ready || !streaming || STATE.calibration.active;
+          DOM.snapshotBtn.disabled = !ready || (isWebcam ? !streaming : !hasImage);
+        },
+
+        syncCalibrationUI() {
+          const hasBaseline = Boolean(STATE.calibration.baseline);
+          const enabled = hasBaseline && STATE.calibration.enabled;
+
+          DOM.calibrationToggleBtn.hidden = !hasBaseline;
+          DOM.calibrationToggleBtn.setAttribute('aria-pressed', String(enabled));
+          DOM.calibrationToggleBtn.querySelector('span').textContent = enabled ? 'Baseline: ON' : 'Baseline: OFF';
+
+          DOM.settingCalibration.disabled = !hasBaseline;
+          DOM.settingCalibration.checked = enabled;
+          DOM.settingCalDesc.textContent = hasBaseline
+            ? `Calibrated from ${STATE.calibration.baseline.sampleCount} resting frames`
+            : 'Run 3s calibration in Live Camera to activate';
+
+          DOM.heroCalBadge.hidden = !enabled;
+          DOM.hudCalChip.hidden = !enabled;
+        },
+
+        syncExportAvailability() {
+          const hasData = STATE.session.history.length > 0;
+          DOM.exportJsonBtn.disabled = !hasData;
+          DOM.exportCsvBtn.disabled = !hasData;
+        },
+
+        syncSettingsUI() {
+          const s = STATE.settings;
+          const isAcc = s.engine === 'accurate';
+          DOM.settingEngineVal.textContent = isAcc ? 'High Accuracy' : 'High Speed';
+          DOM.diagEngine.textContent = isAcc ? 'SSD MobileNetV1' : `TinyFace (${s.tinyInputSize})`;
+          DOM.tinyInputSizeGroup.hidden = isAcc;
+
+          for (const btn of DOM.engineButtons) btn.setAttribute('aria-pressed', String(btn.dataset.engine === s.engine));
+          DOM.settingInputSizeVal.textContent = `${s.tinyInputSize} px`;
+          for (const btn of DOM.inputSizeButtons) btn.setAttribute('aria-pressed', String(Number(btn.dataset.inputSize) === s.tinyInputSize));
+
+          DOM.settingInterval.value = String(s.intervalMs);
+          DOM.settingIntervalVal.textContent = `${s.intervalMs} ms`;
+
+          DOM.settingThreshold.value = String(s.scoreThreshold);
+          DOM.settingThresholdVal.textContent = s.scoreThreshold.toFixed(2);
+
+          DOM.settingSmoothing.value = String(s.smoothingAlpha);
+          const tag = s.smoothingAlpha >= 0.95 ? 'Raw' : (s.smoothingAlpha <= 0.25 ? 'Smooth' : 'Balanced');
+          DOM.settingSmoothingVal.textContent = `${s.smoothingAlpha.toFixed(2)} · ${tag}`;
+          DOM.smoothingBadge.textContent = s.smoothingAlpha >= 0.99 ? 'Raw Scores' : `EMA α=${s.smoothingAlpha.toFixed(2)}`;
+
+          const hPct = Math.round(s.hysteresisMargin * 100);
+          DOM.settingHysteresis.value = String(hPct);
+          DOM.settingHysteresisVal.textContent = `${hPct}%`;
+
+          DOM.settingShowBox.checked = s.showBox;
+          DOM.settingLandmarks.checked = s.showLandmarks;
+          DOM.settingMirror.checked = s.mirror;
+          DOM.settingMultiFace.checked = s.multiFace;
+          DOM.settingSortByScore.checked = s.sortByScore;
+
+          DOM.quickMirrorBtn.setAttribute('aria-pressed', String(s.mirror));
+          DOM.quickLandmarksBtn.setAttribute('aria-pressed', String(s.showLandmarks));
+          DOM.quickMultiFaceBtn.setAttribute('aria-pressed', String(s.multiFace));
+          DOM.sortMetersBtn.setAttribute('aria-pressed', String(s.sortByScore));
+          DOM.sortMetersLabel.textContent = s.sortByScore ? 'Sorted' : 'Fixed';
+
+          DOM.webcamVideo.classList.toggle('mirrored', s.mirror);
+          DOM.hudEngineChip.textContent = isAcc ? 'SSD MobileNetV1' : `TinyFace ${s.tinyInputSize}`;
+          DOM.hudMirrorChip.hidden = !(STATE.mode === 'webcam' && s.mirror);
+          DOM.hudMultiChip.hidden = !s.multiFace;
+        },
+
+        switchMode(targetMode) {
+          if (targetMode === STATE.mode) return;
+          if (STATE.mode === 'webcam' && STATE.mediaStream) CameraManager.stop({ silent: true });
+
+          STATE.mode = targetMode;
+          DOM.modeWebcamBtn.setAttribute('aria-selected', String(targetMode === 'webcam'));
+          DOM.modeImageBtn.setAttribute('aria-selected', String(targetMode === 'image'));
+
+          CanvasRenderer.clear();
+          QualityAnalyzer.clear();
+          DetectionEngine.resetStabilizers();
+
+          if (targetMode === 'image' && STATE.uploadedImageLoaded) {
+            this.updateStageVisibility();
+            this.syncControlAvailability();
+            requestAnimationFrame(() => DetectionEngine.analyzeStaticImage());
+          } else {
+            this.renderStandby();
+            if (ModelManager.isEngineReady()) this.setStatus('ready', 'Ready');
+            this.updateStageVisibility();
+            this.syncControlAvailability();
+          }
+        },
+
+        async switchEngine(targetEngine) {
+          if (targetEngine === STATE.settings.engine) return;
+          STATE.settings.engine = targetEngine;
+          this.saveSettings();
+          this.syncSettingsUI();
+          DetectionEngine.resetStabilizers();
+
+          const ok = await ModelManager.loadEngineModels(targetEngine);
+          if (ok && STATE.mode === 'image' && STATE.uploadedImageLoaded) {
+            await DetectionEngine.analyzeStaticImage();
+          }
+        },
+
+        async handleImageFile(file) {
+          if (!ModelManager.isEngineReady()) {
+            Toast.show('Wait for AI models to finish loading first.', 'warning');
+            return;
+          }
+          if (!file) return;
+          if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            Toast.show('Unsupported format. Please choose a JPG, PNG, or WebP photo.', 'error');
+            return;
+          }
+
+          try {
+            if (STATE.uploadedImageUrl) URL.revokeObjectURL(STATE.uploadedImageUrl);
+            const objectUrl = URL.createObjectURL(file);
+            STATE.uploadedImageUrl = objectUrl;
+            STATE.uploadedImageLoaded = false;
+
+            const img = DOM.uploadImage;
+            await new Promise((resolve, reject) => {
+              img.onload = () => resolve();
+              img.onerror = () => reject(new Error('Could not decode selected image.'));
+              img.src = objectUrl;
+            });
+
+            STATE.uploadedImageLoaded = true;
+            this.setMediaAspectRatio(img.naturalWidth, img.naturalHeight);
+            DOM.diagResolution.textContent = `${img.naturalWidth} × ${img.naturalHeight}`;
+
+            if (STATE.mode !== 'image') {
+              this.switchMode('image');
+            } else {
+              this.updateStageVisibility();
+              this.syncControlAvailability();
+              await new Promise((r) => requestAnimationFrame(r));
+              await DetectionEngine.analyzeStaticImage();
+            }
+          } catch (err) {
+            console.error('Image load error:', err);
+            Toast.show('Unable to read the selected image file.', 'error');
+          }
+        },
+
+        renderEmotionReadings(scores, dominant, runnerUp, faceCount) {
+          const meta = EMOTION_CONFIG[dominant.key];
+          DOM.heroCard.style.setProperty('--hero-color', meta.color);
+          DOM.heroCard.style.setProperty('--hero-tint', meta.tint);
+          DOM.heroCard.style.setProperty('--hero-glow', meta.glow);
+          DOM.heroCard.style.setProperty('--hero-border', meta.color);
+
+          DOM.heroIconOrb.innerHTML = meta.svg;
+          DOM.heroIconOrb.classList.add('is-active');
+          DOM.heroLabel.textContent = meta.label;
+          DOM.heroConfidence.textContent = `${Math.round(dominant.score * 100)}%`;
+          DOM.heroRingFg.style.strokeDashoffset = (APP_CONFIG.RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, dominant.score)))).toFixed(2);
+
+          DOM.heroSecondary.innerHTML = '';
+          if (runnerUp && runnerUp.score >= 0.03) {
+            const rm = EMOTION_CONFIG[runnerUp.key];
+            const span = document.createElement('span');
+            span.innerHTML = `Secondary: <span class="mini-emotion-svg">${rm.svg}</span> <strong>${rm.label}</strong> (${Math.round(runnerUp.score * 100)}%)`;
+            DOM.heroSecondary.appendChild(span);
+          } else {
+            DOM.heroSecondary.textContent = 'High confidence reading';
+          }
+          if (faceCount > 1) {
+            const fc = document.createElement('span');
+            fc.textContent = `· Primary of ${faceCount} faces`;
+            DOM.heroSecondary.appendChild(fc);
+          }
+
+          // Order meters (fixed canonical or sorted by confidence)
+          const orderedKeys = STATE.settings.sortByScore
+            ? [...EMOTION_KEYS].sort((a, b) => (scores[b] || 0) - (scores[a] || 0))
+            : EMOTION_KEYS;
+
+          for (const key of orderedKeys) {
+            const m = DOM.emotionMeters[key];
+            if (!m) continue;
+            const pct = (scores[key] || 0) * 100;
+            m.fill.style.width = `${pct.toFixed(1)}%`;
+            m.pct.textContent = `${pct.toFixed(1)}%`;
+            m.row.classList.toggle('is-dominant', key === dominant.key);
+            DOM.emotionMetersContainer.appendChild(m.row);
+          }
+        },
+
+        resetHero(iconSvg, title, subtitle) {
+          for (const prop of ['--hero-color', '--hero-tint', '--hero-glow', '--hero-border']) {
+            DOM.heroCard.style.removeProperty(prop);
+          }
+          DOM.heroIconOrb.innerHTML = iconSvg;
+          DOM.heroIconOrb.classList.remove('is-active');
+          DOM.heroLabel.textContent = title;
+          DOM.heroSecondary.textContent = subtitle;
+          DOM.heroConfidence.textContent = '0%';
+          DOM.heroRingFg.style.strokeDashoffset = APP_CONFIG.RING_CIRCUMFERENCE.toFixed(2);
+          this.updateDynamicFavicon('#6366f1');
+
+          for (const key of EMOTION_KEYS) {
+            const m = DOM.emotionMeters[key];
+            if (!m) continue;
+            m.fill.style.width = '0%';
+            m.pct.textContent = '0.0%';
+            m.row.classList.remove('is-dominant');
+            if (!STATE.settings.sortByScore) DOM.emotionMetersContainer.appendChild(m.row);
+          }
+        },
+
+        renderNoFace() {
+          this.resetHero(ICONS.noFaceIcon, 'No Face Found', 'Center face with balanced front lighting');
+        },
+
+        renderStandby() {
+          const hint = STATE.mode === 'webcam' ? 'Start Live Camera to analyze expressions' : 'Drop or choose a photo to analyze';
+          this.resetHero(ICONS.standbyFace, 'Standby', hint);
+        },
+
+        formatDuration(ms) {
+          const sec = Math.max(0, Math.floor(ms / 1000));
+          return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        },
+
+        updateSessionSummary() {
+          const s = ExportManager.buildSummary();
+          DOM.statDuration.textContent = s.durationFormatted;
+          DOM.statDurationSub.textContent = STATE.isRunning
+            ? (STATE.isPaused ? 'Paused' : 'Tracking live')
+            : (s.framesAnalyzed > 0 ? 'Stopped' : 'Idle');
+          DOM.statFrames.textContent = s.framesAnalyzed.toLocaleString();
+          DOM.statPerfSub.textContent = s.avgLatencyMs > 0
+            ? `Avg ${s.avgLatencyMs} ms · ${s.avgFps} FPS`
+            : 'Avg -- ms · 0.0 FPS';
+
+          if (s.dominantMood) {
+            const meta = EMOTION_CONFIG[s.dominantMood];
+            DOM.statDominantMood.innerHTML = `${meta.svg}<span>${meta.label}</span>`;
+            DOM.statDominantShare.textContent = `${s.dominantMoodSharePct}% of frames`;
+          } else {
+            DOM.statDominantMood.textContent = '—';
+            DOM.statDominantShare.textContent = 'Awaiting detections';
+          }
+
+          if (s.moodStabilityPct !== null) {
+            DOM.statStability.textContent = `${s.moodStabilityPct}%`;
+            DOM.statStabilitySub.textContent = s.moodStabilityPct >= 80 ? 'Steady state' : (s.moodStabilityPct >= 55 ? 'Moderate variation' : 'Rapid shifts');
+          } else {
+            DOM.statStability.textContent = '—';
+            DOM.statStabilitySub.textContent = 'Frame consistency';
+          }
+        },
+
+        openDrawer() {
+          DOM.settingsDrawer.classList.add('open');
+          DOM.drawerBackdrop.classList.add('open');
+          DOM.settingsDrawer.setAttribute('aria-hidden', 'false');
+          DOM.drawerBackdrop.setAttribute('aria-hidden', 'false');
+          DOM.closeSettingsBtn.focus();
+        },
+
+        closeDrawer() {
+          DOM.settingsDrawer.classList.remove('open');
+          DOM.drawerBackdrop.classList.remove('open');
+          DOM.settingsDrawer.setAttribute('aria-hidden', 'true');
+          DOM.drawerBackdrop.setAttribute('aria-hidden', 'true');
+        },
+
+        onSettingsChanged({ reanalyzeImage = false, rerenderOverlay = false } = {}) {
+          this.saveSettings();
+          this.syncSettingsUI();
+          if (STATE.lastPrimaryScores && STATE.lastDominantKey) {
+            const ranked = DetectionEngine.rankExpressions(STATE.lastPrimaryScores);
+            const dom = { key: STATE.lastDominantKey, score: STATE.lastPrimaryScores[STATE.lastDominantKey] || 0 };
+            const runner = ranked.find((r) => r.key !== dom.key) || ranked[1];
+            this.renderEmotionReadings(STATE.lastPrimaryScores, dom, runner, STATE.lastDetections.length);
+          }
+
+          if (STATE.mode === 'image' && STATE.uploadedImageLoaded) {
+            if (reanalyzeImage) {
+              DetectionEngine.analyzeStaticImage();
+            } else if (rerenderOverlay) {
+              const { primaryIndex } = DetectionEngine.selectPrimaryDetection(STATE.lastDetections);
+              CanvasRenderer.render(STATE.lastDetections, DOM.uploadImage, false, primaryIndex, STATE.lastPrimaryScores, STATE.lastDominantKey);
+            }
+          } else if (STATE.mode === 'webcam' && STATE.mediaStream && rerenderOverlay) {
+            const { primaryIndex } = DetectionEngine.selectPrimaryDetection(STATE.lastDetections);
+            CanvasRenderer.render(STATE.lastDetections, DOM.webcamVideo, STATE.settings.mirror, primaryIndex, STATE.lastPrimaryScores, STATE.lastDominantKey);
+          }
+        },
+
+        initResizeWatchers() {
+          const handleResize = () => {
+            const mediaEl = STATE.mode === 'webcam' ? DOM.webcamVideo : DOM.uploadImage;
+            if (!mediaEl || DOM.mediaFrame.hidden) return;
+            CanvasRenderer.syncDimensions(mediaEl);
+            if (STATE.lastDetections.length) {
+              const isMirrored = STATE.mode === 'webcam' && STATE.settings.mirror;
+              const { primaryIndex } = DetectionEngine.selectPrimaryDetection(STATE.lastDetections);
+              CanvasRenderer.render(STATE.lastDetections, mediaEl, isMirrored, primaryIndex, STATE.lastPrimaryScores, STATE.lastDominantKey);
+            }
+          };
+
+          window.addEventListener('resize', handleResize);
+          DOM.webcamVideo.addEventListener('resize', () => {
+            if (DOM.webcamVideo.videoWidth > 0 && DOM.webcamVideo.videoHeight > 0) {
+              this.setMediaAspectRatio(DOM.webcamVideo.videoWidth, DOM.webcamVideo.videoHeight);
+              DOM.diagResolution.textContent = `${DOM.webcamVideo.videoWidth} × ${DOM.webcamVideo.videoHeight}`;
+              requestAnimationFrame(handleResize);
+            }
+          });
+          if (typeof ResizeObserver !== 'undefined') {
+            this.mediaResizeObserver = new ResizeObserver(handleResize);
+            this.mediaResizeObserver.observe(DOM.mediaFrame);
+          }
+        },
+
+        bindEvents() {
+          DOM.themeToggleBtn.addEventListener('click', () => this.applyTheme(STATE.theme === 'dark' ? 'light' : 'dark'));
+          DOM.openSettingsBtn.addEventListener('click', () => this.openDrawer());
+          DOM.closeSettingsBtn.addEventListener('click', () => this.closeDrawer());
+          DOM.doneSettingsBtn.addEventListener('click', () => this.closeDrawer());
+          DOM.drawerBackdrop.addEventListener('click', () => this.closeDrawer());
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && DOM.settingsDrawer.classList.contains('open')) this.closeDrawer();
+          });
+
+          DOM.retryModelsBtn.addEventListener('click', () => ModelManager.loadEngineModels(STATE.settings.engine));
+          DOM.modeWebcamBtn.addEventListener('click', () => this.switchMode('webcam'));
+          DOM.modeImageBtn.addEventListener('click', () => this.switchMode('image'));
+
+          DOM.startStopCameraBtn.addEventListener('click', () => (STATE.mediaStream ? CameraManager.stop() : CameraManager.start()));
+          DOM.stageStartCameraBtn.addEventListener('click', () => CameraManager.start());
+          DOM.switchCameraBtn.addEventListener('click', () => CameraManager.switchCamera());
+          DOM.pauseResumeBtn.addEventListener('click', () => (STATE.isPaused ? DetectionEngine.resume() : DetectionEngine.pause()));
+          DOM.fullscreenBtn.addEventListener('click', () => CameraManager.toggleFullscreen());
+          document.addEventListener('fullscreenchange', () => {
+            DOM.fullscreenBtn.innerHTML = document.fullscreenElement ? ICONS.exitFullscreen : ICONS.fullscreen;
+          });
+
+          // Neutral Baseline Calibration
+          DOM.calibrateBtn.addEventListener('click', () => CalibrationManager.start());
+          DOM.calibrationToggleBtn.addEventListener('click', () => CalibrationManager.toggle());
+          DOM.settingCalibration.addEventListener('change', (e) => CalibrationManager.toggle(e.target.checked));
+
+          // Quick toggles
+          DOM.quickMirrorBtn.addEventListener('click', () => { STATE.settings.mirror = !STATE.settings.mirror; this.onSettingsChanged({ rerenderOverlay: true }); });
+          DOM.quickLandmarksBtn.addEventListener('click', () => { STATE.settings.showLandmarks = !STATE.settings.showLandmarks; this.onSettingsChanged({ reanalyzeImage: true }); });
+          DOM.quickMultiFaceBtn.addEventListener('click', () => { STATE.settings.multiFace = !STATE.settings.multiFace; this.onSettingsChanged({ reanalyzeImage: true }); });
+          DOM.sortMetersBtn.addEventListener('click', () => { STATE.settings.sortByScore = !STATE.settings.sortByScore; this.onSettingsChanged(); });
+
+          // Capture, Exports & Reset
+          DOM.snapshotBtn.addEventListener('click', () => ExportManager.captureSnapshot());
+          DOM.exportJsonBtn.addEventListener('click', () => ExportManager.exportJSON());
+          DOM.exportCsvBtn.addEventListener('click', () => ExportManager.exportCSV());
+          DOM.resetSessionBtn.addEventListener('click', () => DetectionEngine.resetSession());
+
+          // Photo Upload & Drag-and-Drop
+          const openPicker = () => { if (!ModelManager.isEngineReady()) return; DOM.imageFileInput.value = ''; DOM.imageFileInput.click(); };
+          DOM.browseImageBtn.addEventListener('click', (e) => { e.stopPropagation(); openPicker(); });
+          DOM.uploadNewImageBtn.addEventListener('click', openPicker);
+          DOM.uploadDropzonePanel.addEventListener('click', openPicker);
+          DOM.uploadDropzonePanel.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); }
+          });
+          DOM.imageFileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) this.handleImageFile(file);
+          });
+
+          ['dragenter', 'dragover'].forEach((evt) => {
+            DOM.stageViewport.addEventListener(evt, (e) => {
+              e.preventDefault();
+              if (ModelManager.isEngineReady()) DOM.stageViewport.classList.add('drag-over');
+            });
+          });
+          ['dragleave', 'drop'].forEach((evt) => {
+            DOM.stageViewport.addEventListener(evt, (e) => {
+              e.preventDefault();
+              DOM.stageViewport.classList.remove('drag-over');
+            });
+          });
+          DOM.stageViewport.addEventListener('drop', (e) => {
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) this.handleImageFile(file);
+          });
+
+          // Timeline legend series filter
+          DOM.chartLegend.addEventListener('click', (e) => {
+            const chip = e.target.closest('.legend-chip');
+            if (!chip) return;
+            const key = chip.dataset.emotion;
+            const hide = !STATE.hiddenSeries.has(key);
+            if (hide) STATE.hiddenSeries.add(key); else STATE.hiddenSeries.delete(key);
+            chip.classList.toggle('is-hidden', hide);
+            chip.setAttribute('aria-pressed', String(!hide));
+            TimelineChart.draw();
+          });
+
+          // Settings Drawer Controls
+          for (const btn of DOM.engineButtons) {
+            btn.addEventListener('click', () => this.switchEngine(btn.dataset.engine));
+          }
+          for (const btn of DOM.inputSizeButtons) {
+            btn.addEventListener('click', () => {
+              STATE.settings.tinyInputSize = Number(btn.dataset.inputSize);
+              this.onSettingsChanged({ reanalyzeImage: true });
+            });
+          }
+          DOM.settingInterval.addEventListener('input', (e) => { STATE.settings.intervalMs = Number(e.target.value); this.onSettingsChanged(); });
+          DOM.settingThreshold.addEventListener('input', (e) => { STATE.settings.scoreThreshold = Number(e.target.value); this.onSettingsChanged({ reanalyzeImage: true }); });
+          DOM.settingSmoothing.addEventListener('input', (e) => { STATE.settings.smoothingAlpha = Number(e.target.value); this.onSettingsChanged(); });
+          DOM.settingHysteresis.addEventListener('input', (e) => { STATE.settings.hysteresisMargin = Number(e.target.value) / 100; this.onSettingsChanged(); });
+          DOM.settingShowBox.addEventListener('change', (e) => { STATE.settings.showBox = e.target.checked; this.onSettingsChanged({ rerenderOverlay: true }); });
+          DOM.settingLandmarks.addEventListener('change', (e) => { STATE.settings.showLandmarks = e.target.checked; this.onSettingsChanged({ reanalyzeImage: true }); });
+          DOM.settingMirror.addEventListener('change', (e) => { STATE.settings.mirror = e.target.checked; this.onSettingsChanged({ rerenderOverlay: true }); });
+          DOM.settingMultiFace.addEventListener('change', (e) => { STATE.settings.multiFace = e.target.checked; this.onSettingsChanged({ reanalyzeImage: true }); });
+          DOM.settingSortByScore.addEventListener('change', (e) => { STATE.settings.sortByScore = e.target.checked; this.onSettingsChanged(); });
+
+          DOM.resetSettingsBtn.addEventListener('click', async () => {
+            const engineChanged = STATE.settings.engine !== APP_CONFIG.DEFAULT_SETTINGS.engine;
+            STATE.settings = { ...APP_CONFIG.DEFAULT_SETTINGS };
+            this.onSettingsChanged({ reanalyzeImage: !engineChanged, rerenderOverlay: true });
+            if (engineChanged) {
+              const ok = await ModelManager.loadEngineModels(STATE.settings.engine);
+              if (ok && STATE.mode === 'image' && STATE.uploadedImageLoaded) await DetectionEngine.analyzeStaticImage();
+            }
+            Toast.show('Settings restored to defaults.', 'info');
+          });
+
+          // Complete hardware cleanup on exit
+          const releaseAll = () => {
+            CameraManager.stop({ silent: true });
+            if (STATE.uploadedImageUrl) { URL.revokeObjectURL(STATE.uploadedImageUrl); STATE.uploadedImageUrl = null; }
+          };
+          window.addEventListener('pagehide', releaseAll);
+          window.addEventListener('beforeunload', releaseAll);
+        },
+      };
+
+      document.addEventListener('DOMContentLoaded', () => UIController.init());
+    })();
+  </script>
+</body>
+</html>
